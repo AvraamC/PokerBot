@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		20AE57C3251D55B700AA9B50 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57C2251D55B700AA9B50 /* main.cpp */; };
+		20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -24,7 +24,10 @@
 
 /* Begin PBXFileReference section */
 		20AE57BF251D55B700AA9B50 /* PokerBot */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = PokerBot; sourceTree = BUILT_PRODUCTS_DIR; };
-		20AE57C2251D55B700AA9B50 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		20AE57CC251D581700AA9B50 /* Notes.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = Notes.md; sourceTree = "<group>"; };
+		20AE57CD251D581700AA9B50 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NLTH_3_player.cpp; sourceTree = "<group>"; };
+		20AE57D2251D5B7D00AA9B50 /* NLTH_3_player.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NLTH_3_player.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,6 +44,8 @@
 		20AE57B6251D55B700AA9B50 = {
 			isa = PBXGroup;
 			children = (
+				20AE57CC251D581700AA9B50 /* Notes.md */,
+				20AE57CD251D581700AA9B50 /* README.md */,
 				20AE57C1251D55B700AA9B50 /* PokerBot */,
 				20AE57C0251D55B700AA9B50 /* Products */,
 			);
@@ -57,9 +62,34 @@
 		20AE57C1251D55B700AA9B50 /* PokerBot */ = {
 			isa = PBXGroup;
 			children = (
-				20AE57C2251D55B700AA9B50 /* main.cpp */,
+				20AE57D0251D5B3D00AA9B50 /* Abstractions */,
+				20AE57CF251D5B1C00AA9B50 /* Agents */,
+				20AE57CE251D5AFB00AA9B50 /* GameEngine */,
 			);
 			path = PokerBot;
+			sourceTree = "<group>";
+		};
+		20AE57CE251D5AFB00AA9B50 /* GameEngine */ = {
+			isa = PBXGroup;
+			children = (
+				20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */,
+				20AE57D2251D5B7D00AA9B50 /* NLTH_3_player.hpp */,
+			);
+			path = GameEngine;
+			sourceTree = "<group>";
+		};
+		20AE57CF251D5B1C00AA9B50 /* Agents */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Agents;
+			sourceTree = "<group>";
+		};
+		20AE57D0251D5B3D00AA9B50 /* Abstractions */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Abstractions;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -118,7 +148,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				20AE57C3251D55B700AA9B50 /* main.cpp in Sources */,
+				20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
