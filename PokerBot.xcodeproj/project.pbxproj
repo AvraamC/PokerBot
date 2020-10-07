@@ -12,9 +12,9 @@
 		20AE57E1251EA63200AA9B50 /* hand_index.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57DE251EA63200AA9B50 /* hand_index.c */; };
 		20AE57E2251EA63200AA9B50 /* deck.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57DF251EA63200AA9B50 /* deck.c */; };
 		20AE57E6251EAC4000AA9B50 /* kmeans.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57E5251EAC4000AA9B50 /* kmeans.c */; };
-		20AE57F2252E032B00AA9B50 /* kmeans.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57EB252E032A00AA9B50 /* kmeans.cpp */; };
-		20AE57F3252E032B00AA9B50 /* kmeansPlusPlus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57ED252E032B00AA9B50 /* kmeansPlusPlus.cpp */; };
-		20AE57F4252E032B00AA9B50 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57F0252E032B00AA9B50 /* main.cpp */; };
+		20AE57FD252E0FC500AA9B50 /* kmeans.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57FB252E0FC500AA9B50 /* kmeans.cpp */; };
+		20AE5802252E0FD800AA9B50 /* kmeansPlusPlus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5800252E0FD800AA9B50 /* kmeansPlusPlus.cpp */; };
+		20AE5805252E0FF300AA9B50 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5804252E0FF300AA9B50 /* main.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -43,13 +43,13 @@
 		20AE57DF251EA63200AA9B50 /* deck.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = deck.c; path = "../../../../../../../Downloads/hand-isomorphism-master/src/deck.c"; sourceTree = "<group>"; };
 		20AE57E4251EAC4000AA9B50 /* kmeans.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kmeans.h; sourceTree = "<group>"; };
 		20AE57E5251EAC4000AA9B50 /* kmeans.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kmeans.c; sourceTree = "<group>"; };
-		20AE57EB252E032A00AA9B50 /* kmeans.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kmeans.cpp; path = "../../../../../../../Downloads/KmeansPlusPlus-master/kmeans.cpp"; sourceTree = "<group>"; };
-		20AE57EC252E032B00AA9B50 /* S1.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = S1.txt; path = "../../../../../../../Downloads/KmeansPlusPlus-master/S1.txt"; sourceTree = "<group>"; };
-		20AE57ED252E032B00AA9B50 /* kmeansPlusPlus.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = kmeansPlusPlus.cpp; path = "../../../../../../../Downloads/KmeansPlusPlus-master/kmeansPlusPlus.cpp"; sourceTree = "<group>"; };
-		20AE57EE252E032B00AA9B50 /* simple_svg.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; name = simple_svg.hpp; path = "../../../../../../../Downloads/KmeansPlusPlus-master/simple_svg.hpp"; sourceTree = "<group>"; };
-		20AE57EF252E032B00AA9B50 /* kmeans.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kmeans.h; path = "../../../../../../../Downloads/KmeansPlusPlus-master/kmeans.h"; sourceTree = "<group>"; };
-		20AE57F0252E032B00AA9B50 /* main.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = main.cpp; path = "../../../../../../../Downloads/KmeansPlusPlus-master/main.cpp"; sourceTree = "<group>"; };
-		20AE57F1252E032B00AA9B50 /* kmeansPlusPlus.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = kmeansPlusPlus.h; path = "../../../../../../../Downloads/KmeansPlusPlus-master/kmeansPlusPlus.h"; sourceTree = "<group>"; };
+		20AE57FB252E0FC500AA9B50 /* kmeans.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = kmeans.cpp; sourceTree = "<group>"; };
+		20AE57FC252E0FC500AA9B50 /* kmeans.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = kmeans.hpp; sourceTree = "<group>"; };
+		20AE5800252E0FD800AA9B50 /* kmeansPlusPlus.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = kmeansPlusPlus.cpp; sourceTree = "<group>"; };
+		20AE5801252E0FD800AA9B50 /* kmeansPlusPlus.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = kmeansPlusPlus.hpp; sourceTree = "<group>"; };
+		20AE5804252E0FF300AA9B50 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
+		20AE5807252E103200AA9B50 /* simple_svg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = simple_svg.hpp; sourceTree = "<group>"; };
+		20AE5808252E10AB00AA9B50 /* S1.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = S1.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,7 +110,7 @@
 		20AE57D0251D5B3D00AA9B50 /* Abstractions */ = {
 			isa = PBXGroup;
 			children = (
-				20AE57EA252E02F700AA9B50 /* K-means_pp */,
+				20AE57FA252E0FAA00AA9B50 /* K_means_pp */,
 				20AE57D9251EA61A00AA9B50 /* Isomorphisms */,
 				20AE57E4251EAC4000AA9B50 /* kmeans.h */,
 				20AE57E5251EAC4000AA9B50 /* kmeans.c */,
@@ -131,18 +131,18 @@
 			path = Isomorphisms;
 			sourceTree = "<group>";
 		};
-		20AE57EA252E02F700AA9B50 /* K-means_pp */ = {
+		20AE57FA252E0FAA00AA9B50 /* K_means_pp */ = {
 			isa = PBXGroup;
 			children = (
-				20AE57EB252E032A00AA9B50 /* kmeans.cpp */,
-				20AE57EF252E032B00AA9B50 /* kmeans.h */,
-				20AE57ED252E032B00AA9B50 /* kmeansPlusPlus.cpp */,
-				20AE57F1252E032B00AA9B50 /* kmeansPlusPlus.h */,
-				20AE57F0252E032B00AA9B50 /* main.cpp */,
-				20AE57EC252E032B00AA9B50 /* S1.txt */,
-				20AE57EE252E032B00AA9B50 /* simple_svg.hpp */,
+				20AE57FB252E0FC500AA9B50 /* kmeans.cpp */,
+				20AE57FC252E0FC500AA9B50 /* kmeans.hpp */,
+				20AE5800252E0FD800AA9B50 /* kmeansPlusPlus.cpp */,
+				20AE5801252E0FD800AA9B50 /* kmeansPlusPlus.hpp */,
+				20AE5804252E0FF300AA9B50 /* main.cpp */,
+				20AE5807252E103200AA9B50 /* simple_svg.hpp */,
+				20AE5808252E10AB00AA9B50 /* S1.txt */,
 			);
-			path = "K-means_pp";
+			path = K_means_pp;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -203,12 +203,12 @@
 			files = (
 				20AE57E6251EAC4000AA9B50 /* kmeans.c in Sources */,
 				20AE57E2251EA63200AA9B50 /* deck.c in Sources */,
-				20AE57F2252E032B00AA9B50 /* kmeans.cpp in Sources */,
-				20AE57F3252E032B00AA9B50 /* kmeansPlusPlus.cpp in Sources */,
+				20AE5805252E0FF300AA9B50 /* main.cpp in Sources */,
+				20AE5802252E0FD800AA9B50 /* kmeansPlusPlus.cpp in Sources */,
 				20AE57E0251EA63200AA9B50 /* check-main.c in Sources */,
 				20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */,
-				20AE57F4252E032B00AA9B50 /* main.cpp in Sources */,
 				20AE57E1251EA63200AA9B50 /* hand_index.c in Sources */,
+				20AE57FD252E0FC500AA9B50 /* kmeans.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
