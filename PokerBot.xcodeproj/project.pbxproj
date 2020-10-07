@@ -8,17 +8,28 @@
 
 /* Begin PBXBuildFile section */
 		20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */; };
-		20AE57E0251EA63200AA9B50 /* check-main.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57DC251EA63200AA9B50 /* check-main.c */; };
-		20AE57E1251EA63200AA9B50 /* hand_index.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57DE251EA63200AA9B50 /* hand_index.c */; };
-		20AE57E2251EA63200AA9B50 /* deck.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57DF251EA63200AA9B50 /* deck.c */; };
-		20AE57E6251EAC4000AA9B50 /* kmeans.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57E5251EAC4000AA9B50 /* kmeans.c */; };
 		20AE57FD252E0FC500AA9B50 /* kmeans.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57FB252E0FC500AA9B50 /* kmeans.cpp */; };
 		20AE5802252E0FD800AA9B50 /* kmeansPlusPlus.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5800252E0FD800AA9B50 /* kmeansPlusPlus.cpp */; };
 		20AE5805252E0FF300AA9B50 /* main.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5804252E0FF300AA9B50 /* main.cpp */; };
+		20AE580B252E12AC00AA9B50 /* check-main.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE580A252E12AC00AA9B50 /* check-main.c */; };
+		20AE580F252E12BD00AA9B50 /* deck.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE580E252E12BD00AA9B50 /* deck.c */; };
+		20AE5813252E12D000AA9B50 /* hand_index.c in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5812252E12D000AA9B50 /* hand_index.c */; };
+		20AE5860252E2BC400AA9B50 /* mtrand.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5826252E179500AA9B50 /* mtrand.cpp */; };
+		20AE5866252E2BC400AA9B50 /* pokerlib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5823252E178400AA9B50 /* pokerlib.cpp */; };
+		20AE5889252E2D6600AA9B50 /* test.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE582A252E17BF00AA9B50 /* test.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		20AE57BD251D55B700AA9B50 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = /usr/share/man/man1/;
+			dstSubfolderSpec = 0;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 1;
+		};
+		20AE586B252E2BC400AA9B50 /* CopyFiles */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = /usr/share/man/man1/;
@@ -35,14 +46,6 @@
 		20AE57CD251D581700AA9B50 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NLTH_3_player.cpp; sourceTree = "<group>"; };
 		20AE57D2251D5B7D00AA9B50 /* NLTH_3_player.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NLTH_3_player.hpp; sourceTree = "<group>"; };
-		20AE57DA251EA63100AA9B50 /* hand_index.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = hand_index.h; path = "../../../../../../../Downloads/hand-isomorphism-master/src/hand_index.h"; sourceTree = "<group>"; };
-		20AE57DB251EA63200AA9B50 /* deck.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = deck.h; path = "../../../../../../../Downloads/hand-isomorphism-master/src/deck.h"; sourceTree = "<group>"; };
-		20AE57DC251EA63200AA9B50 /* check-main.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = "check-main.c"; path = "../../../../../../../Downloads/hand-isomorphism-master/src/check-main.c"; sourceTree = "<group>"; };
-		20AE57DD251EA63200AA9B50 /* hand_index-impl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = "hand_index-impl.h"; path = "../../../../../../../Downloads/hand-isomorphism-master/src/hand_index-impl.h"; sourceTree = "<group>"; };
-		20AE57DE251EA63200AA9B50 /* hand_index.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = hand_index.c; path = "../../../../../../../Downloads/hand-isomorphism-master/src/hand_index.c"; sourceTree = "<group>"; };
-		20AE57DF251EA63200AA9B50 /* deck.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; name = deck.c; path = "../../../../../../../Downloads/hand-isomorphism-master/src/deck.c"; sourceTree = "<group>"; };
-		20AE57E4251EAC4000AA9B50 /* kmeans.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = kmeans.h; sourceTree = "<group>"; };
-		20AE57E5251EAC4000AA9B50 /* kmeans.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = kmeans.c; sourceTree = "<group>"; };
 		20AE57FB252E0FC500AA9B50 /* kmeans.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = kmeans.cpp; sourceTree = "<group>"; };
 		20AE57FC252E0FC500AA9B50 /* kmeans.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = kmeans.hpp; sourceTree = "<group>"; };
 		20AE5800252E0FD800AA9B50 /* kmeansPlusPlus.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = kmeansPlusPlus.cpp; sourceTree = "<group>"; };
@@ -50,10 +53,32 @@
 		20AE5804252E0FF300AA9B50 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		20AE5807252E103200AA9B50 /* simple_svg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = simple_svg.hpp; sourceTree = "<group>"; };
 		20AE5808252E10AB00AA9B50 /* S1.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = S1.txt; sourceTree = "<group>"; };
+		20AE580A252E12AC00AA9B50 /* check-main.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "check-main.c"; sourceTree = "<group>"; };
+		20AE580D252E12BD00AA9B50 /* deck.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = deck.h; sourceTree = "<group>"; };
+		20AE580E252E12BD00AA9B50 /* deck.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = deck.c; sourceTree = "<group>"; };
+		20AE5811252E12D000AA9B50 /* hand_index.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = hand_index.h; sourceTree = "<group>"; };
+		20AE5812252E12D000AA9B50 /* hand_index.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hand_index.c; sourceTree = "<group>"; };
+		20AE5815252E12E900AA9B50 /* hand_index-impl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "hand_index-impl.h"; sourceTree = "<group>"; };
+		20AE581B252E16D100AA9B50 /* arrays.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = arrays.h; sourceTree = "<group>"; };
+		20AE581C252E16F500AA9B50 /* poker.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = poker.h; sourceTree = "<group>"; };
+		20AE5820252E176B00AA9B50 /* generate_table.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = generate_table.cpp; sourceTree = "<group>"; };
+		20AE5823252E178400AA9B50 /* pokerlib.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = pokerlib.cpp; sourceTree = "<group>"; };
+		20AE5826252E179500AA9B50 /* mtrand.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = mtrand.cpp; sourceTree = "<group>"; };
+		20AE5829252E17A500AA9B50 /* mtrand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = mtrand.h; sourceTree = "<group>"; };
+		20AE582A252E17BF00AA9B50 /* test.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = test.cpp; sourceTree = "<group>"; };
+		20AE586F252E2BC400AA9B50 /* PokerBot copy */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "PokerBot copy"; sourceTree = BUILT_PRODUCTS_DIR; };
+		20AE5888252E2D5D00AA9B50 /* HandRanks.dat */ = {isa = PBXFileReference; lastKnownFileType = file; path = HandRanks.dat; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		20AE57BC251D55B700AA9B50 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		20AE586A252E2BC400AA9B50 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -77,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				20AE57BF251D55B700AA9B50 /* PokerBot */,
+				20AE586F252E2BC400AA9B50 /* PokerBot copy */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -84,6 +110,7 @@
 		20AE57C1251D55B700AA9B50 /* PokerBot */ = {
 			isa = PBXGroup;
 			children = (
+				20AE5819252E166100AA9B50 /* Evaluator */,
 				20AE57D0251D5B3D00AA9B50 /* Abstractions */,
 				20AE57CF251D5B1C00AA9B50 /* Agents */,
 				20AE57CE251D5AFB00AA9B50 /* GameEngine */,
@@ -112,8 +139,6 @@
 			children = (
 				20AE57FA252E0FAA00AA9B50 /* K_means_pp */,
 				20AE57D9251EA61A00AA9B50 /* Isomorphisms */,
-				20AE57E4251EAC4000AA9B50 /* kmeans.h */,
-				20AE57E5251EAC4000AA9B50 /* kmeans.c */,
 			);
 			path = Abstractions;
 			sourceTree = "<group>";
@@ -121,12 +146,12 @@
 		20AE57D9251EA61A00AA9B50 /* Isomorphisms */ = {
 			isa = PBXGroup;
 			children = (
-				20AE57DC251EA63200AA9B50 /* check-main.c */,
-				20AE57DF251EA63200AA9B50 /* deck.c */,
-				20AE57DB251EA63200AA9B50 /* deck.h */,
-				20AE57DD251EA63200AA9B50 /* hand_index-impl.h */,
-				20AE57DE251EA63200AA9B50 /* hand_index.c */,
-				20AE57DA251EA63100AA9B50 /* hand_index.h */,
+				20AE580A252E12AC00AA9B50 /* check-main.c */,
+				20AE580D252E12BD00AA9B50 /* deck.h */,
+				20AE580E252E12BD00AA9B50 /* deck.c */,
+				20AE5811252E12D000AA9B50 /* hand_index.h */,
+				20AE5812252E12D000AA9B50 /* hand_index.c */,
+				20AE5815252E12E900AA9B50 /* hand_index-impl.h */,
 			);
 			path = Isomorphisms;
 			sourceTree = "<group>";
@@ -143,6 +168,21 @@
 				20AE5808252E10AB00AA9B50 /* S1.txt */,
 			);
 			path = K_means_pp;
+			sourceTree = "<group>";
+		};
+		20AE5819252E166100AA9B50 /* Evaluator */ = {
+			isa = PBXGroup;
+			children = (
+				20AE5888252E2D5D00AA9B50 /* HandRanks.dat */,
+				20AE581B252E16D100AA9B50 /* arrays.h */,
+				20AE581C252E16F500AA9B50 /* poker.h */,
+				20AE5820252E176B00AA9B50 /* generate_table.cpp */,
+				20AE5823252E178400AA9B50 /* pokerlib.cpp */,
+				20AE5826252E179500AA9B50 /* mtrand.cpp */,
+				20AE5829252E17A500AA9B50 /* mtrand.h */,
+				20AE582A252E17BF00AA9B50 /* test.cpp */,
+			);
+			path = Evaluator;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -163,6 +203,23 @@
 			name = PokerBot;
 			productName = PokerBot;
 			productReference = 20AE57BF251D55B700AA9B50 /* PokerBot */;
+			productType = "com.apple.product-type.tool";
+		};
+		20AE585D252E2BC400AA9B50 /* PokerBot copy */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20AE586C252E2BC400AA9B50 /* Build configuration list for PBXNativeTarget "PokerBot copy" */;
+			buildPhases = (
+				20AE585E252E2BC400AA9B50 /* Sources */,
+				20AE586A252E2BC400AA9B50 /* Frameworks */,
+				20AE586B252E2BC400AA9B50 /* CopyFiles */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "PokerBot copy";
+			productName = PokerBot;
+			productReference = 20AE586F252E2BC400AA9B50 /* PokerBot copy */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -192,6 +249,7 @@
 			projectRoot = "";
 			targets = (
 				20AE57BE251D55B700AA9B50 /* PokerBot */,
+				20AE585D252E2BC400AA9B50 /* PokerBot copy */,
 			);
 		};
 /* End PBXProject section */
@@ -201,14 +259,23 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				20AE57E6251EAC4000AA9B50 /* kmeans.c in Sources */,
-				20AE57E2251EA63200AA9B50 /* deck.c in Sources */,
+				20AE580B252E12AC00AA9B50 /* check-main.c in Sources */,
 				20AE5805252E0FF300AA9B50 /* main.cpp in Sources */,
+				20AE580F252E12BD00AA9B50 /* deck.c in Sources */,
 				20AE5802252E0FD800AA9B50 /* kmeansPlusPlus.cpp in Sources */,
-				20AE57E0251EA63200AA9B50 /* check-main.c in Sources */,
+				20AE5813252E12D000AA9B50 /* hand_index.c in Sources */,
 				20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */,
-				20AE57E1251EA63200AA9B50 /* hand_index.c in Sources */,
 				20AE57FD252E0FC500AA9B50 /* kmeans.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		20AE585E252E2BC400AA9B50 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				20AE5860252E2BC400AA9B50 /* mtrand.cpp in Sources */,
+				20AE5889252E2D6600AA9B50 /* test.cpp in Sources */,
+				20AE5866252E2BC400AA9B50 /* pokerlib.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -254,7 +321,7 @@
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
@@ -346,6 +413,26 @@
 			};
 			name = Release;
 		};
+		20AE586D252E2BC400AA9B50 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Q2A3FQ7B6D;
+				ENABLE_HARDENED_RUNTIME = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		20AE586E252E2BC400AA9B50 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = Q2A3FQ7B6D;
+				ENABLE_HARDENED_RUNTIME = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -363,6 +450,15 @@
 			buildConfigurations = (
 				20AE57C7251D55B700AA9B50 /* Debug */,
 				20AE57C8251D55B700AA9B50 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		20AE586C252E2BC400AA9B50 /* Build configuration list for PBXNativeTarget "PokerBot copy" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				20AE586D252E2BC400AA9B50 /* Debug */,
+				20AE586E252E2BC400AA9B50 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
