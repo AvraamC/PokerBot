@@ -11,8 +11,10 @@
 #ifndef _HAND_INDEX_H_
 #define _HAND_INDEX_H_
 
+
 #include <inttypes.h>
 #include <stddef.h>
+#include <stdbool.h>
 #include "deck.h"
 
 #define MAX_ROUNDS           8

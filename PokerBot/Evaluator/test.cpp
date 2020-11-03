@@ -102,7 +102,7 @@ void EnumerateAll7CardHands()
     printf("\nEnumerated %d hands.\n", count);
 }
 
-
+/*
 int main() {
 
     printf("Testing the Two Plus Two 7-Card Evaluator\n");
@@ -125,3 +125,4 @@ int main() {
     return 0;
 }
 
+*/

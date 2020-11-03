@@ -18,7 +18,7 @@ void test_full(hand_indexer_t * indexer) {
   hand_index_t size  = indexer->round_size[indexer->rounds-1];
   uint_fast32_t * seen = calloc(size, sizeof(uint_fast32_t)); assert(seen);
   
-  uint8_t cards[7]; assert(total_cards <= 7);
+  uint8_t cards[5]; assert(total_cards <= 5);
   for(uint64_t i=0; i<permutations; ++i) {
     uint64_t p = i, used = 0;
     for(uint_fast32_t j=0; j<total_cards; ++j) {
@@ -30,6 +30,9 @@ void test_full(hand_indexer_t * indexer) {
     assert(index < size);
     ++seen[index];
   }
+    FILE *f = fopen("/Users/Maki/Desktop/Poker/Github/PokerBot/PokerBot/seen.data", "wb");
+    fwrite(seen, sizeof(uint_fast32_t), sizeof(seen), f);
+    fclose(f);
     //for(int i=0;i<20;i++){printf(" %i3",seen[i]);}
   free(seen);
 
@@ -85,6 +88,7 @@ void test_random(hand_indexer_t * indexer) {
   }
 }
 
+/*
 int main(int argc, char ** argv) {
   printf("testing hand-isomorphism...\n");
 
@@ -99,6 +103,10 @@ int main(int argc, char ** argv) {
 
   hand_indexer_t river_indexer;
   assert(hand_indexer_init(4, (uint8_t[]){2, 3, 1, 1}, &river_indexer));
+    
+    hand_indexer_t five_indexer;
+    assert(hand_indexer_init(1, (uint8_t[]){5}, &five_indexer));
+    test_full(&five_indexer);
 
   printf("sizes:" " %"PRIhand_index " %"PRIhand_index " %"PRIhand_index " %"PRIhand_index "\n",
       river_indexer.round_size[0], river_indexer.round_size[1],
@@ -178,6 +186,7 @@ int main(int argc, char ** argv) {
   hand_indexer_free(&flop_indexer);
   hand_indexer_free(&preflop_indexer);
 }
+ */
 
 static uint8_t nth_bit_[1<<16][16];
 static void __attribute__((constructor)) nth_bit_ctor() {
