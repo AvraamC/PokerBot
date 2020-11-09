@@ -12,6 +12,7 @@
 #include <iostream>
 #include <random>
 #include "GlobalsAbs.hpp"
+#include "KmeansAlg.hpp"
 
 
 class OCHSTable
@@ -25,7 +26,8 @@ public:
     const std::string filenameOppClusters;
     const std::string filenameRiverClusters;
     const std::string filenameRiverHistograms;
-
+private:
+    Kmeans kmeans;
 public:
     OCHSTable();
 

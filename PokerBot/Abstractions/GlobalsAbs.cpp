@@ -20,13 +20,13 @@ const int SB = 1;
 
 // information abstraction parameters, currently this would be a
 // 169 - 200 - 200 - 200 abstraction, where the river is bucketed using OCHS and the turn and flop using EMD
-const int nofRiverBuckets = 1000;
-const int nofTurnBuckets = 1000;
-const int nofFlopBuckets = 1000;
+const int nofRiverBuckets = 50;//1000;
+const int nofTurnBuckets = 50;//1000;
+const int nofFlopBuckets = 50;//1000;
 // 100k or even 1 million shouldn't take too much time compared to the rest of the information abstraction
 const int nofMCSimsPerPreflopHand = 500;
 // for the river, determines the river histogram size (in theory could be up to 169 but will be very slow) default 8
-const int nofOpponentClusters = 16;
+const int nofOpponentClusters = 8;//16;
 const int flopHistogramSize = 50;
 const int turnHistogramSize = 50;
 
@@ -44,7 +44,7 @@ hand_indexer_t indexer_2_3_1_1;
 hand_indexer_t indexer_2_5_2;
 
 int HR[32487834];
-int LookupHand(int* pCards){
+/*int LookupHand(int* pCards){
     int p = HR[53 + *pCards++];
     p = HR[p + *pCards++];
     p = HR[p + *pCards++];
@@ -52,8 +52,8 @@ int LookupHand(int* pCards){
     p = HR[p + *pCards++];
     p = HR[p + *pCards++];
     return HR[p + *pCards++];
-}
+}*/
 
-std::random_device rd;     // only used once to initialise (seed) engine
+//std::random_device rd;     // only used once to initialise (seed) engine
 //std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
 //std::mt19937 rng;

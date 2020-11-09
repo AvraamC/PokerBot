@@ -1,0 +1,24 @@
+//
+//  PokerEvaluator.hpp
+//  PokerBot
+//
+//  Created by Maki Hatz on 04.11.20.
+//
+
+#ifndef PokerEvaluator_hpp
+#define PokerEvaluator_hpp
+
+
+#include <stdio.h>
+
+class Evaluator{
+
+public:
+    static Evaluator &shared_instance() {static Evaluator eval; return eval;}
+    int Lookuphand(int* pCards);
+    void EnumerateAll7CardHands();
+private:
+    Evaluator();
+};
+
+#endif /* PokerEvaluator_hpp */

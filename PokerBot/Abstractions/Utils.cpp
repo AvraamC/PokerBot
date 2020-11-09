@@ -7,17 +7,13 @@
 
 #include "Utils.hpp"
 #include "GlobalsAbs.hpp"
+#include "Random.hpp"
 #include <fstream>
 
-int Utils::SampleNext(int minInclusve, int maxInclusive){
-    std::mt19937 rng;
-    std::uniform_int_distribution<> distr(minInclusve, maxInclusive);
-    return distr(rng);
-}
 
 int Utils::SampleDistribution(float *probabilities, int k){
-    std::mt19937 rng;
-    double rand = rng();
+    //std::mt19937 rng;
+    double rand = RandomGen::shared_instance().NextDouble();
     double sum = 0.0;
     
     for(int i = 0;i<k;++i){
@@ -30,8 +26,8 @@ int Utils::SampleDistribution(float *probabilities, int k){
 
 
 int Utils::SampleDistribution(double *probabilities, int k){
-    std::mt19937 rng;
-    double rand = rng();
+    //std::mt19937 rng;
+    double rand = RandomGen::shared_instance().NextDouble();
     double sum = 0.0;
     
     for(int i = 0;i<k;++i){

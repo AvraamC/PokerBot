@@ -14,7 +14,6 @@ class Utils{
 public:
     int SampleDistribution(float *probabilities, int k);
     int SampleDistribution(double *probabilities, int k);
-    int SampleNext(int minInclusve, int maxInclusive);
     void SaveToFile(float **data, char *filename);
     float** LoadFromFile(char *filename);
 };

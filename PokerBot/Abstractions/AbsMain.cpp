@@ -9,6 +9,7 @@
 #include <iostream>
 #include "GlobalsAbs.hpp"
 #include "OCHS.hpp"
+#include "EMDTable.hpp"
 
 void CreateIndexers(){
     
@@ -43,8 +44,8 @@ void CreateIndexers(){
 
 void CalculateInformationAbstraction(){
     
-    OCHSTable ochs;
-    //EMDTable emd;
+    //OCHSTable ochs;
+    EMDTable emd;
 }
 
 int main(int argc, char** argv){

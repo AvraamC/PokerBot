@@ -51,11 +51,10 @@ extern hand_indexer_t indexer_2_3_1_1;
 extern hand_indexer_t indexer_2_5_2;
 //extern Evaluator handEvaluator;
 extern int HR[32487834];
-int LookupHand(int* pCards);
+//int LookupHand(int* pCards);
 
 
-extern std::random_device rd;     // only used once to initialise (seed) engine
-//extern std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
+    // random-number engine used (Mersenne-Twister in this case)
 //extern std::mt19937 rng;
 
 
