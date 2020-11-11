@@ -21,7 +21,7 @@ const int SB = 1;
 // information abstraction parameters, currently this would be a
 // 169 - 200 - 200 - 200 abstraction, where the river is bucketed using OCHS and the turn and flop using EMD
 const int nofRiverBuckets = 50;//1000;
-const int nofTurnBuckets = 50;//1000;
+const int nofTurnBuckets = 20;//1000;
 const int nofFlopBuckets = 50;//1000;
 // 100k or even 1 million shouldn't take too much time compared to the rest of the information abstraction
 const int nofMCSimsPerPreflopHand = 500;

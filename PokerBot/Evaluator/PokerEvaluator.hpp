@@ -16,6 +16,8 @@ class Evaluator{
 public:
     static Evaluator &shared_instance() {static Evaluator eval; return eval;}
     int Lookuphand(int* pCards);
+    int Lookuphand6(int* pCards);
+    int Lookuphand5(int* pCards);
     void EnumerateAll7CardHands();
 private:
     Evaluator();

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2054D9B5255B580D00F0CDBA /* libomp.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2054D9B4255B580D00F0CDBA /* libomp.dylib */; };
 		206E8D1F2558A23E00EEC66B /* EMDTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 206E8D1D2558A23D00EEC66B /* EMDTable.cpp */; };
 		20907AA025474865003968F5 /* GlobalsAbs.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20907A9E25474865003968F5 /* GlobalsAbs.cpp */; };
 		20AE57D3251D5B7D00AA9B50 /* NLTH_3_player.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE57D1251D5B7D00AA9B50 /* NLTH_3_player.cpp */; };
@@ -49,6 +50,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		2054D9B4255B580D00F0CDBA /* libomp.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libomp.dylib; path = ../../../../../../usr/local/lib/libomp.dylib; sourceTree = "<group>"; };
+		2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PokerBot copy.entitlements"; sourceTree = "<group>"; };
 		206E8D1D2558A23D00EEC66B /* EMDTable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EMDTable.cpp; sourceTree = "<group>"; };
 		206E8D1E2558A23D00EEC66B /* EMDTable.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EMDTable.hpp; sourceTree = "<group>"; };
 		20907A9225474032003968F5 /* OCHS.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OCHS.cpp; sourceTree = "<group>"; };
@@ -111,19 +114,30 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2054D9B5255B580D00F0CDBA /* libomp.dylib in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2054D9B3255B580C00F0CDBA /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2054D9B4255B580D00F0CDBA /* libomp.dylib */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		20AE57B6251D55B700AA9B50 = {
 			isa = PBXGroup;
 			children = (
+				2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */,
 				20AE57CC251D581700AA9B50 /* Notes.md */,
 				20AE57CD251D581700AA9B50 /* README.md */,
 				20AE57C1251D55B700AA9B50 /* PokerBot */,
 				20AE57C0251D55B700AA9B50 /* Products */,
+				2054D9B3255B580C00F0CDBA /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -482,9 +496,24 @@
 		20AE586D252E2BC400AA9B50 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CC = /usr/local/opt/llvm/bin/clang;
+				CLANG_ENABLE_MODULES = NO;
+				CODE_SIGN_ENTITLEMENTS = "PokerBot copy.entitlements";
 				CODE_SIGN_STYLE = Automatic;
+				COMPILER_INDEX_STORE_ENABLE = NO;
 				DEVELOPMENT_TEAM = Q2A3FQ7B6D;
 				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_PROFILING_CODE = YES;
+				HEADER_SEARCH_PATHS = (
+					include,
+					usr/local/include/,
+				);
+				LIBRARY_SEARCH_PATHS = /usr/local/opt/llvm/lib;
+				OTHER_CFLAGS = (
+					"-Xclang",
+					"-fopenmp",
+				);
+				OTHER_LDFLAGS = "-lomp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -492,9 +521,23 @@
 		20AE586E252E2BC400AA9B50 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CC = /usr/local/opt/llvm/bin/clang;
+				CLANG_ENABLE_MODULES = NO;
+				CODE_SIGN_ENTITLEMENTS = "PokerBot copy.entitlements";
 				CODE_SIGN_STYLE = Automatic;
+				COMPILER_INDEX_STORE_ENABLE = NO;
 				DEVELOPMENT_TEAM = Q2A3FQ7B6D;
 				ENABLE_HARDENED_RUNTIME = YES;
+				HEADER_SEARCH_PATHS = (
+					include,
+					usr/local/include/,
+				);
+				LIBRARY_SEARCH_PATHS = /usr/local/opt/llvm/lib;
+				OTHER_CFLAGS = (
+					"-Xclang",
+					"-fopenmp",
+				);
+				OTHER_LDFLAGS = "-lomp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;

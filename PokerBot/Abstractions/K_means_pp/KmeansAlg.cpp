@@ -18,7 +18,7 @@ void Kmeans::ClusterEMD(int *recordCenters, float **data, int k, int nofRuns, co
     // ...
     //const int rows = std::extent<decltype(data), 0>::value;
     //const int cols = std::extent<decltype(data), 1>::value;
-    int bestCenters[rows];
+    int *bestCenters = new int[rows];
     //int recordCenters[rows];
     
     for(int p=0;p<rows;++p){

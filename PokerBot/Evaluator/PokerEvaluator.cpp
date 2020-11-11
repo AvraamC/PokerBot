@@ -40,6 +40,26 @@ int Evaluator::Lookuphand(int* pCards)
     return HR[p + *pCards++];*/
 }
 
+int Evaluator::Lookuphand6(int* pCards)
+{
+    int p = HR[53 + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    return HR[p + *pCards++ +1];
+}
+
+int Evaluator::Lookuphand5(int* pCards)
+{
+    int p = HR[53 + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    p = HR[p + *pCards++ +1];
+    return HR[p + *pCards++ +1];
+}
+
+    
 void Evaluator::EnumerateAll7CardHands()
 {
     // Now let's enumerate every possible 7-card poker hand

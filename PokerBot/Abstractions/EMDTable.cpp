@@ -9,10 +9,12 @@
 #include "GlobalsAbs.hpp"
 #include "../Evaluator/PokerEvaluator.hpp"
 #include <iostream>
-
+#include <fstream>
+#include <sys/stat.h>
+//#include "omp.h"
 
 EMDTable::EMDTable()
-: filenameEMDTurnTable("dd"), filenameEMDFlopTable("dd"),filenameEMDFlopHistogram("dd"),filenameEMDTurnHistogram("dd"){
+: filenameEMDTurnTable("EMDTurnTable.txt"), filenameEMDFlopTable("EMDFlopTable.txt"),filenameEMDFlopHistogram("EMDFlopHistogram.txt"),filenameEMDTurnHistogram("EMDTurnHistogram.txt"){
     
     LoadFromFile();
     
@@ -50,7 +52,10 @@ void EMDTable::GenerateTurnHistograms(){
     for(int j=0;j<turnHistogramSize;++j)
         histogramsTurn[i][j] = 0;
     
-    for(int i=0;i<indexer_2_4.round_size[1];++i){
+    //for(int i=0;i<indexer_2_4.round_size[1];++i){ REAL LOOP!
+    for(int i=0;i<indexer_2_4.round_size[1];i+=5){
+        
+        std::cout << "calculating hand "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t cardsTurn[6];
         int countTable[3][3];
@@ -68,7 +73,7 @@ void EMDTable::GenerateTurnHistograms(){
             cardOppRiver[b] = int(cardsTurn[b]);
         }
         
-        int valueTurn = Evaluator::shared_instance().Lookuphand(cardEvalTurn);
+        int valueTurn = Evaluator::shared_instance().Lookuphand6(cardEvalTurn);
         
         for(int cardRiver = 0;cardRiver < 52; cardRiver++){
             
@@ -99,7 +104,7 @@ void EMDTable::GenerateTurnHistograms(){
                     cardOppRiver[0] = card1Opponent;
                     cardOppRiver[1] = card2Opponent;
                     
-                    int valueOppTurn = Evaluator::shared_instance().Lookuphand(cardOppTurn);
+                    int valueOppTurn = Evaluator::shared_instance().Lookuphand6(cardOppTurn);
                     int valueOppRiver = Evaluator::shared_instance().Lookuphand(cardOppRiver);
                     
                     int indexTurn = valueTurn > valueOppTurn ? 0 : valueTurn == valueOppTurn ? 1 : 2;
@@ -158,7 +163,7 @@ void EMDTable::GenerateFlopHistograms(){
             cardRiverArray[b] = int(unindCards[b]);
         }
         
-        int valueFlop = Evaluator::shared_instance().Lookuphand(cardsFlop);
+        int valueFlop = Evaluator::shared_instance().Lookuphand5(cardsFlop);
         
         for(int cardTurn = 0;cardTurn < 51;cardTurn++){
             
@@ -197,7 +202,7 @@ void EMDTable::GenerateFlopHistograms(){
                         cardOppRiver[0] = card1Opponent;
                         cardOppRiver[1] = card2Opponent;
                         
-                        int valueOppFlop = Evaluator::shared_instance().Lookuphand(cardsOppFlop);
+                        int valueOppFlop = Evaluator::shared_instance().Lookuphand5(cardsOppFlop);
                         int valueOppRiver = Evaluator::shared_instance().Lookuphand(cardOppRiver);
                         
                         
@@ -232,7 +237,9 @@ void EMDTable::GenerateFlopHistograms(){
 
 void EMDTable::ClusterTurn(){
     turnIndices = new int[indexer_2_4.round_size[1]];
-    kmeans.ClusterEMD(turnIndices, histogramsTurn, nofTurnBuckets, 1, (int)indexer_2_4.round_size[1], turnHistogramSize, nullptr);
+    for(int l = 0;l<100;++l)
+    std::cout << histogramsTurn[0][l] << " ";
+    kmeans.ClusterEMD(turnIndices, histogramsTurn, nofTurnBuckets, 1, int(indexer_2_4.round_size[1]), turnHistogramSize, nullptr);
 }
 
 void EMDTable::ClusterFlop(){
@@ -240,6 +247,145 @@ void EMDTable::ClusterFlop(){
     kmeans.ClusterEMD(flopIndices, histogramsFlop, nofFlopBuckets, 1, (int)indexer_2_3.round_size[1], flopHistogramSize, nullptr);
 }
 
-void EMDTable::SaveToFile(){}
+void EMDTable::SaveToFile(){
+    
+    if(flopIndices != nullptr){
+        
+        std::cout << "Saving flop cluster index to file" << std::endl;
+        std::ofstream output(filenameEMDFlopTable);
+        
+        for (int fi=0;fi<indexer_2_3.round_size[1];fi++)
+        {
+            output << flopIndices[fi] << " ";
+        }
+        
+    }
+    if(turnIndices != nullptr){
+        
+        std::cout << "Saving turn cluster index to file" << std::endl;
+        std::ofstream output(filenameEMDTurnTable);
+        
+        for (int fi=0;fi<indexer_2_4.round_size[1];fi++)
+        {
+            output << turnIndices[fi] << " ";
+        }
+        
+    }
+    if(histogramsFlop != nullptr){
+        
+        std::cout << "Saving flop histograms to file" << std::endl;
+        std::ofstream output(filenameEMDFlopHistogram);
+        
+        for (int fi=0;fi<(int)indexer_2_3.round_size[1];fi++)
+        {
+            for (int fj=0;fj<flopHistogramSize;fj++)
+            {
+                output << histogramsFlop[fi][fj] << " "; // behaves like cout - cout is also a stream
+            }
+            output << "\n";
+        }
+        
+    }
+    if(histogramsTurn != nullptr){
+        
+        std::cout << "Saving turn histograms to file" << std::endl;
+        std::ofstream output(filenameEMDTurnHistogram);
+        
+        for (int fi=0;fi<(int)indexer_2_4.round_size[1];fi++)
+        {
+            for (int fj=0;fj<turnHistogramSize;fj++)
+            {
+                output << histogramsTurn[fi][fj] << " "; // behaves like cout - cout is also a stream
+            }
+            output << "\n";
+        }
+        
+    }
+    
+}
 
-void EMDTable::LoadFromFile(){}
+void EMDTable::LoadFromFile(){
+    
+    struct stat buffer;
+    if(stat (filenameEMDFlopTable.c_str(), &buffer) == 0){
+        
+        std::cout << "Loading flop cluster index from file..." << std::endl;
+        std::ifstream in(filenameEMDFlopTable);
+        if (!in) {
+            std::cout << "Cannot open file.\n";
+          }
+        else{
+            flopIndices = new int [indexer_2_3.round_size[1]];
+        for (int fy = 0; fy < indexer_2_3.round_size[1]; fy++) {
+              in >> flopIndices[fy];
+            }
+          in.close();
+        std::cout << "Loading done" << std::endl;
+    
+        }
+        
+    }
+    if(stat (filenameEMDTurnTable.c_str(), &buffer) == 0){
+        
+        std::cout << "Loading turn cluster index from file..." << std::endl;
+        std::ifstream in(filenameEMDTurnTable);
+        if (!in) {
+            std::cout << "Cannot open file.\n";
+            }
+        else{
+            turnIndices = new int [indexer_2_4.round_size[1]];
+            for (int fy = 0; fy < indexer_2_4.round_size[1]; fy++) {
+                in >> turnIndices[fy];
+                }
+            in.close();
+            std::cout << "Loading done" << std::endl;
+        
+        }
+        
+    }
+    if(flopIndices == nullptr && stat (filenameEMDFlopHistogram.c_str(), &buffer) == 0){
+        
+        std::cout << "Loading flop histograms from file..." << std::endl;
+        
+        std::ifstream in(filenameEMDFlopHistogram);
+        if (!in) {
+            std::cout << "Cannot open file.\n";
+          }
+        else{
+            histogramsFlop = new float*[indexer_2_3.round_size[1]];
+        for (int fy = 0; fy < (int)indexer_2_3.round_size[1]; fy++) {
+            histogramsFlop[fy] = new float[nofOpponentClusters];
+            for (int fz = 0; fz < flopHistogramSize; fz++) {
+              in >> histogramsFlop[fy][fz];
+            }
+        }
+          in.close();
+        std::cout << "Loading done" << std::endl;
+    
+        }
+        
+    }
+    if(turnIndices == nullptr && stat (filenameEMDTurnHistogram.c_str(), &buffer) == 0){
+        
+        std::cout << "Loading turn histograms from file..." << std::endl;
+        
+        std::ifstream in(filenameEMDTurnHistogram);
+        if (!in) {
+            std::cout << "Cannot open file.\n";
+          }
+        else{
+            histogramsTurn = new float*[indexer_2_4.round_size[1]];
+        for (int fy = 0; fy < (int)indexer_2_4.round_size[1]; fy++) {
+            histogramsTurn[fy] = new float[nofOpponentClusters];
+            for (int fz = 0; fz < flopHistogramSize; fz++) {
+              in >> histogramsTurn[fy][fz];
+            }
+        }
+          in.close();
+        std::cout << "Loading done" << std::endl;
+    
+        }
+        
+    }
+    
+}

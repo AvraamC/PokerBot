@@ -154,7 +154,7 @@ void OCHSTable::CalculateOCHSOpponentClusters(){
 void OCHSTable::ClusterPreflopHands(){
     //Kmeans kmeans;
     preflopIndices = new int[indexer_2.round_size[0]];
-    kmeans.ClusterEMD(preflopIndices,histogramsPreflop,nofOpponentClusters,169,preflopHistogramSize,100,nullptr);
+    kmeans.ClusterEMD(preflopIndices,histogramsPreflop,nofOpponentClusters,100,169,100,nullptr);
     
     /*
     for(int i = 0;i<169;++i){

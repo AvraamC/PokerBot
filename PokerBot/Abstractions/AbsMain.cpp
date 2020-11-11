@@ -7,10 +7,11 @@
 
 #include "AbsMain.hpp"
 #include <iostream>
+#include <cassert>
 #include "GlobalsAbs.hpp"
 #include "OCHS.hpp"
 #include "EMDTable.hpp"
-
+#include "omp.h"
 void CreateIndexers(){
     
     std::cout << "Creating 2 card index... " << std::endl;
@@ -49,6 +50,11 @@ void CalculateInformationAbstraction(){
 }
 
 int main(int argc, char** argv){
+    
+    #pragma omp parallel
+    #pragma omp critical
+    std::cout << "Greetings from thread "<< omp_get_thread_num()<<std::endl;
+    
     CreateIndexers();
     //int testcard[] ={51,50,49,3,4,5,6};
     //int s = LookupHand(testcard);
