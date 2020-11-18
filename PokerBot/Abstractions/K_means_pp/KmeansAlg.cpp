@@ -12,6 +12,7 @@
 #include <vector>
 #include <cmath>
 #include <iostream> //only debug
+#include <omp.h>
 
 
 void Kmeans::ClusterEMD(int *recordCenters, float **data, int k, int nofRuns, const int rows, const int cols, int* _bestCenters=nullptr){
@@ -78,7 +79,7 @@ void Kmeans::ClusterEMD(int *recordCenters, float **data, int k, int nofRuns, co
             CalculateClusterDistancesEMD(centerCenterDistances, centers,k,cols);
             
             double totalDistance = 0;
-            
+            #pragma omp parallel for 
             for(int j=0;j<rows;++j){
                 double distance = GetEarthMoverDistance(data, centers, j, bestCenters[j],cols);
                 int bestIndex = bestCenters[j];
@@ -174,7 +175,7 @@ void Kmeans::ClusterL2(int *recordCenters, float **data, int k, int nofRuns, con
             CalculateClusterDistancesL2(centerCenterDistances, centers,k,cols);
             
             double totalDistance = 0;
-            
+            #pragma omp parallel for
             for(int j=0;j<rows;++j){
                 double distance = GetL2DistanceSquared(data, centers, j, bestCenters[j],cols);
                 int bestIndex = bestCenters[j];
@@ -243,7 +244,7 @@ void Kmeans::CalculateClusterDistancesEMD(float **distances, float **clusterCent
     
     //const int rows = std::extent<decltype(clusterCenters), 0>::value;
     //const int cols = std::extent<decltype(clusterCenters), 1>::value;
-    
+    #pragma omp parallel for
     for(int j=0;j<rows;++j){
         for(int m=0;m<j;++m){
             distances[m][j] = GetEarthMoverDistance(clusterCenters, clusterCenters, j, m,cols);
@@ -298,6 +299,7 @@ void Kmeans::FindStartingCentersEMD(float **data, int k, float **centers, const 
             CopyArray(dataTemp,centers,index,c,cols);
         }
         else{
+            #pragma omp parallel for 
             for(int j = 0;j<maxSamples;++j){
                 for(int m = 0;m<c;++m){
                     float tempDistance = GetEarthMoverDistance(dataTemp, centers, j, m,cols);
@@ -371,6 +373,7 @@ void Kmeans::FindStartingCentersL2(float **data, int k, float **centers, const i
             CopyArray(dataTemp,centers,index,c,cols);
         }
         else{
+            #pragma omp parallel for
             for(int j = 0;j<maxSamples;++j){
                 for(int m = 0;m<c;++m){
                     double tempDistance = GetL2DistanceSquared(dataTemp, centers, j, m,cols);
@@ -488,7 +491,7 @@ void Kmeans::GetUniqueRandomNumbers(float **data, int nofSamples, float **dataTe
 }
 
 void Kmeans::CalculateClusterDistancesL2(float **distances, float **clusterCenters, const int rows, const int cols){
-    
+    #pragma omp parallel for
     for(int j=0;j<rows;++j){
         for(int m = 0;m<j;++m){
             distances[j][m] = std::sqrt(GetL2DistanceSquared(clusterCenters, clusterCenters, j, m, cols));

@@ -12,6 +12,7 @@
 #include "OCHS.hpp"
 #include "EMDTable.hpp"
 #include "omp.h"
+
 void CreateIndexers(){
     
     std::cout << "Creating 2 card index... " << std::endl;
@@ -45,7 +46,7 @@ void CreateIndexers(){
 
 void CalculateInformationAbstraction(){
     
-    //OCHSTable ochs;
+    OCHSTable ochs;
     EMDTable emd;
 }
 
@@ -53,12 +54,17 @@ int main(int argc, char** argv){
     
     #pragma omp parallel
     #pragma omp critical
+    std::cout << "Greetings from thread "<< omp_get_thread_num()<<"/"<< omp_get_num_threads()<<std::endl;
+    
+    omp_set_num_threads(3);
+    
+    #pragma omp parallel
+    #pragma omp critical
     std::cout << "Greetings from thread "<< omp_get_thread_num()<<std::endl;
+    #pragma omp parallel
+    std::cout << omp_get_num_threads();
     
     CreateIndexers();
-    //int testcard[] ={51,50,49,3,4,5,6};
-    //int s = LookupHand(testcard);
-    //HandEvaluator Eval;
     CalculateInformationAbstraction();
     //Train();
     std::cout << "DONE!" << std::endl;

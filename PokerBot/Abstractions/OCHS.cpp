@@ -17,6 +17,7 @@
 #include "GlobalsAbs.hpp"
 #include "KmeansAlg.hpp"
 #include "../Evaluator/PokerEvaluator.hpp"
+#include <omp.h>
 
 
 
@@ -34,9 +35,10 @@ OCHSTable::OCHSTable()
     
     
     
-    LoadFromFile();//float **loadarray, const char *filename);
+    //LoadFromFile();//float **loadarray, const char *filename);
     if(riverIndices != nullptr)
         std::cout << "wazzup";//return;
+    else{
     
     if(histogramsRiver == nullptr){
         if(preflopIndices == nullptr){
@@ -45,12 +47,13 @@ OCHSTable::OCHSTable()
             SaveToFile();
         }
         GenerateRiverHistograms();
-        //SaveToFile();//float **savearray, int rows, int cols, const char *filename);
+        SaveToFile();//float **savearray, int rows, int cols, const char *filename);
     }
+    
     
     ClusterRiver();
     SaveToFile();
-    
+    }
 }
 
 
@@ -75,7 +78,11 @@ void OCHSTable::CalculateOCHSOpponentClusters(){
     
     long sharedLoopCounter = 0;
     
+    #pragma omp parallel for schedule(dynamic)
     for(int i=0;i<169;++i){
+        
+        std::cout << omp_get_thread_num() << ": OCHSTable: Calculating Preflop Histograms "<< (float(i)/169*100) << "/100 %" << std::endl;
+        
         uint8_t ind_cards[2]; //Eig als heap mit "new"
         int cards[2];
         int cardEvalArray[7] = {99,99,99,99,99,99,99};
@@ -189,14 +196,23 @@ void OCHSTable::GenerateRiverHistograms(){
         for(int g=0;g<nofOpponentClusters;++g)
         histogramsRiver[h][g]=0;}
     
-    int cardarray[7];
-    int cardoparray[7];
-    uint8_t ophand[2];
     
-    for(int i=0;i<indexer_2_5.round_size[1];i+=100){
-    //for(int i=0;i<indexer_2_5.round_size[1];++i){// REAL LOOP!!!!
-        std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
+
+    
+    
+//    int i;
+    
+//#pragma omp parallel private(cardarray,cardoparray,ophand,i)
+//    {
+    //for(int i=0;i<indexer_2_5.round_size[1];i+=100){
+    #pragma omp parallel for schedule(dynamic)
+    for(int i=0;i<indexer_2_5.round_size[1];++i){// REAL LOOP!!!!
+        std::cout << omp_get_thread_num() << ": OCHSTable: Calculating River Histograms "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
         //std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
+        
+        int cardarray[7];
+        int cardoparray[7];
+        uint8_t ophand[2];
         
         uint8_t cards[7];
         hand_unindex(&indexer_2_5, indexer_2_5.rounds-1, i, cards);
@@ -237,6 +253,7 @@ void OCHSTable::GenerateRiverHistograms(){
                                      }
                                  }
     }
+//}
 }
 //void OCHSTable::SaveToFile(float **savearray, int rows, int cols, const char filename[]){
 void OCHSTable::SaveToFile(){
