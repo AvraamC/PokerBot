@@ -63,4 +63,20 @@ extern int HR[32487834];
 
 //public static ThreadLocal<Deck> Deck = new ThreadLocal<Deck>(() => new Deck());
 
+enum ACTION
+{
+    NONE,
+    FOLD,
+    //CHECK, combined with CALL, basically calling a 0 raise
+    CALL,
+    RAISE,
+    RAISE1,
+    RAISE2,
+    RAISE3,
+    RAISE4,
+    RAISE5,
+    RAISE6,
+    ALLIN
+};
+
 #endif /* GlobalsAbs_hpp */
