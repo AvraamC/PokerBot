@@ -11,12 +11,12 @@
 #include <iostream>
 #include <fstream>
 #include <sys/stat.h>
-//#include "omp.h"
+#include <omp.h>
 
 EMDTable::EMDTable()
 : filenameEMDTurnTable("EMDTurnTable.txt"), filenameEMDFlopTable("EMDFlopTable.txt"),filenameEMDFlopHistogram("EMDFlopHistogram.txt"),filenameEMDTurnHistogram("EMDTurnHistogram.txt"){
     
-    LoadFromFile();
+    //LoadFromFile();
     
     if(turnIndices == nullptr){
         if(histogramsTurn == nullptr){
@@ -52,10 +52,13 @@ void EMDTable::GenerateTurnHistograms(){
     for(int j=0;j<turnHistogramSize;++j)
         histogramsTurn[i][j] = 0;
     
+    
+    
     //for(int i=0;i<indexer_2_4.round_size[1];++i){ REAL LOOP!
-    for(int i=0;i<indexer_2_4.round_size[1];i+=5){
+    #pragma omp parallel for schedule(dynamic)
+    for(int i=0;i<indexer_2_4.round_size[1];i+=10){
         
-        std::cout << "calculating hand "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
+        std::cout << omp_get_thread_num() << ": EMDTable: Calculating Turn histograms "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t cardsTurn[6];
         int countTable[3][3];
@@ -146,7 +149,11 @@ void EMDTable::GenerateFlopHistograms(){
     histogramsFlop[i][j] = 0;
     
     
-    for(int i = 0;i<indexer_2_3.round_size[1];++i){
+    //for(int i = 0;i<indexer_2_3.round_size[1];++i){ REAL LOOP!
+    #pragma omp parallel for schedule(dynamic)
+    for(int i = 0;i<indexer_2_3.round_size[1];i+=10){
+        
+        std::cout << omp_get_thread_num() << ": EMDTable: Calculating Flop histograms "<< (float(i)/indexer_2_3.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t unindCards[5];
         int cardsFlop[5];
