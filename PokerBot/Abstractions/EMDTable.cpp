@@ -13,8 +13,16 @@
 #include <sys/stat.h>
 //#include "omp.h"
 
+int *EMDTable::flopIndices;
+int *EMDTable::turnIndices;
+
+
 EMDTable::EMDTable()
-: filenameEMDTurnTable("EMDTurnTable.txt"), filenameEMDFlopTable("EMDFlopTable.txt"),filenameEMDFlopHistogram("EMDFlopHistogram.txt"),filenameEMDTurnHistogram("EMDTurnHistogram.txt"){
+: filenameEMDTurnTable("./EMDTurnTable.txt"), filenameEMDFlopTable("./EMDFlopTable.txt"),filenameEMDFlopHistogram("./EMDFlopHistogram.txt"),filenameEMDTurnHistogram("./EMDTurnHistogram.txt"){
+    
+    
+    flopIndices = nullptr;
+    turnIndices = nullptr;
     
     LoadFromFile();
     
@@ -53,7 +61,7 @@ void EMDTable::GenerateTurnHistograms(){
         histogramsTurn[i][j] = 0;
     
     //for(int i=0;i<indexer_2_4.round_size[1];++i){ REAL LOOP!
-    for(int i=0;i<indexer_2_4.round_size[1];i+=5){
+    for(int i=0;i<indexer_2_4.round_size[1];i+=100){
         
         std::cout << "calculating hand "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
         
@@ -146,7 +154,9 @@ void EMDTable::GenerateFlopHistograms(){
     histogramsFlop[i][j] = 0;
     
     
-    for(int i = 0;i<indexer_2_3.round_size[1];++i){
+    //for(int i = 0;i<indexer_2_3.round_size[1];++i){
+    for(int i = 0;i<indexer_2_3.round_size[1];i+=10){
+        std::cout << "calculating flop hand "<< (float(i)/indexer_2_3.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t unindCards[5];
         int cardsFlop[5];
@@ -354,7 +364,7 @@ void EMDTable::LoadFromFile(){
         else{
             histogramsFlop = new float*[indexer_2_3.round_size[1]];
         for (int fy = 0; fy < (int)indexer_2_3.round_size[1]; fy++) {
-            histogramsFlop[fy] = new float[nofOpponentClusters];
+            histogramsFlop[fy] = new float[flopHistogramSize];
             for (int fz = 0; fz < flopHistogramSize; fz++) {
               in >> histogramsFlop[fy][fz];
             }
@@ -376,8 +386,8 @@ void EMDTable::LoadFromFile(){
         else{
             histogramsTurn = new float*[indexer_2_4.round_size[1]];
         for (int fy = 0; fy < (int)indexer_2_4.round_size[1]; fy++) {
-            histogramsTurn[fy] = new float[nofOpponentClusters];
-            for (int fz = 0; fz < flopHistogramSize; fz++) {
+            histogramsTurn[fy] = new float[turnHistogramSize];
+            for (int fz = 0; fz < turnHistogramSize; fz++) {
               in >> histogramsTurn[fy][fz];
             }
         }

@@ -10,6 +10,9 @@
 const int NOF_THREADS = 12; //für OpenMP
 
 //public static List<float> raises = new List<float>() { 1f, 1.5f, 2.0f}; // fraction of current pot
+
+const float raises[3] = {1.f,1.5f,2.f};
+
 const int buyIn = 200;
 const int nofPlayers = 2; // !=2 not tested yet TODO
 const int C = -100000;
@@ -53,6 +56,10 @@ int HR[32487834];
     p = HR[p + *pCards++];
     return HR[p + *pCards++];
 }*/
+
+std::map<std::string, Infoset*> nodeMap;
+std::map<ACTION,std::string> MapAction = {{ACTION::FOLD,"FOLD"},{ACTION::NONE,"NONE"},{ACTION::CALL,"CALL"},{ACTION::RAISE1,"RAISE1"},{ACTION::RAISE2,"RAISE2"},{ACTION::RAISE3,"RAISE3"},{ACTION::ALLIN,"ALLIN"}};
+
 
 //std::random_device rd;     // only used once to initialise (seed) engine
 //std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)

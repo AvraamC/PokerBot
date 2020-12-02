@@ -19,12 +19,12 @@
 #include "../Evaluator/PokerEvaluator.hpp"
 
 
-
+int *OCHSTable::riverIndices;
 
 //float OCHSTable::histogramsPreflop[169][100];
 
 OCHSTable::OCHSTable()
-:  filenameOppClusters("OCHSOpponentClusters.txt"), filenameRiverClusters("OCHSRiverClusters.txt"), filenameRiverHistograms("OCHSRiverHistograms.txt")
+:  filenameOppClusters("./OCHSOpponentClusters.txt"), filenameRiverClusters("./OCHSRiverClusters.txt"), filenameRiverHistograms("./OCHSRiverHistograms.txt")
 {
     
     preflopIndices = nullptr;
@@ -35,9 +35,10 @@ OCHSTable::OCHSTable()
     
     
     LoadFromFile();//float **loadarray, const char *filename);
-    if(riverIndices != nullptr)
-        std::cout << "wazzup";//return;
-    
+    if(riverIndices != nullptr){
+        std::cout << "wazzup";
+        return;
+    }
     if(histogramsRiver == nullptr){
         if(preflopIndices == nullptr){
             CalculateOCHSOpponentClusters();
@@ -45,7 +46,7 @@ OCHSTable::OCHSTable()
             SaveToFile();
         }
         GenerateRiverHistograms();
-        //SaveToFile();//float **savearray, int rows, int cols, const char *filename);
+        SaveToFile();//float **savearray, int rows, int cols, const char *filename);
     }
     
     ClusterRiver();
@@ -55,13 +56,7 @@ OCHSTable::OCHSTable()
 
 
 void OCHSTable::CalculateOCHSOpponentClusters(){
-    
-    //std::mt19937 rng;
-    //std::uniform_int_distribution<int> uni(0,52);
-    
-    //Evaluator::shared_instance().EnumerateAll7CardHands();
-    
-    //assert(hand_indexer_init(1, (uint8_t[]){2}, &indexer_2)); //put inits into own file
+
     
     histogramsPreflop = new float*[169];
     for(int h = 0;h<169;++h)
@@ -320,14 +315,17 @@ void OCHSTable::LoadFromFile(){
               }
             else{
                 histogramsRiver = new float*[indexer_2_5.round_size[1]];
-            for (int fy = 0; fy < (int)indexer_2_5.round_size[1]; fy++) {
-                histogramsRiver[fy] = new float[nofOpponentClusters];
-                for (int fz = 0; fz < nofOpponentClusters; fz++) {
-                  in >> histogramsRiver[fy][fz];
+                for (int fy = 0; fy < (int)indexer_2_5.round_size[1]; fy++) {
+                    histogramsRiver[fy] = new float[nofOpponentClusters];
+                        for (int fz = 0; fz < nofOpponentClusters; fz++) {
+                            in >> histogramsRiver[fy][fz];
+                            if (!in) {
+                                std::cout << "Error reading file for element.\n";
+                              }
+                        }
                 }
-            }
-              in.close();
-            std::cout << "Loading done" << std::endl;
+                in.close();
+                std::cout << "Loading done" << std::endl;
         
             }
             //histogramsRiver = new float*[];
