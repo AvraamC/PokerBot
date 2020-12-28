@@ -20,6 +20,22 @@ State::State(const OCHSTable &ochstable,const EMDTable &emdtable){
     riverIndices = ochstable.riverIndices;
 }*/
 
+State::~State(){
+    //std::cout << "State del" <<std::endl;
+    delete []stacks;
+    delete []bets;
+    delete []rewards;
+    delete []isPlayerIn;
+    
+    for(auto child : children)
+        delete child;
+    
+    children.clear();
+    playerCards.clear();
+    tableCards.clear();
+    history.clear();
+    lastActions.clear();
+}
 
 int State::GetNextPlayer()
 {
@@ -28,7 +44,9 @@ int State::GetNextPlayer()
 
 int State::GetNextPlayer(int lastToMoveTemp)
 {
+    //Do check if two check or if enough have raised etc. Check rules boi!!!
     //std::cout << "last Action is "<< MapAction[lastActions[0]]<< ", " <<MapAction[lastActions[1]] << std::endl;
+    //std::cout << "Playertomove is "<< playerToMove<< ", lastToMoveTemp is: " <<lastToMoveTemp << std::endl;
     for (int i = (playerToMove + 1) % nofPlayers; i != (lastToMoveTemp + 1) % nofPlayers;
         i = (i + 1) % nofPlayers)
     {
@@ -46,7 +64,7 @@ int State::GetLastPlayer(int playerThatRaised)
     for (int i = (playerThatRaised + 1) % nofPlayers; i != (playerThatRaised) % nofPlayers;
         i = (i + 1) % nofPlayers)
     {
-        if (isPlayerIn[i] && lastActions[i] != ACTION::ALLIN)
+        if (isPlayerIn[i] && (lastActions[i] != ACTION::ALLIN))
         {
             last = i;
         }
@@ -142,15 +160,21 @@ float TerminalState::GetReward(int player)
     int tmpsum = 0;
     for(int k=0;k<nofPlayers;++k)
         tmpsum+=rewards[k];
-    //if (tmpsum != 0){
-    //    std::cout<<"Wrong reward calculation"<<std::endl;
-    //} Reopen this!!!
+    if (tmpsum != 0){
+        std::cout<<"Fix unlimited Calling!!"<<std::endl;
+        std::cout<<"Wrong reward calculation"<<std::endl;
+        std::cout << "Stacks: "<<this->stacks[0]<<","<<this->stacks[1]<<std::endl;
+        std::cout << "Bets: "<<this->bets[0]<<","<<this->bets[1]<<std::endl;
+        std::cout << "Rewards: "<<this->rewards[0]<<","<<this->rewards[1]<<std::endl;
+    } //Reopen this!!!
     return rewards[player];
 }
 
 
 void TerminalState::CreateRewards()
 {
+    rewards[0]=0;
+    rewards[1]=0;
     int betssum = 0;
     for (int i = 0; i < nofPlayers; ++i)
     {
@@ -178,11 +202,11 @@ void TerminalState::CreateRewards()
     {
         // at least 2 players are in
         std::vector<int> handValues(nofPlayers);
-        int* allcards;
+        //int* allcards;
         int total_cardnum = 2+tableCards.size();
         //std::cout <<"history_len is "<<this->history.size()<<std::endl;
         //std::cout <<"history is "<<this->history[0]<<std::endl;
-        allcards =new int[total_cardnum];
+        int allcards[total_cardnum]; //=new int[total_cardnum];
         for (int i = 0; i < nofPlayers; ++i)
         {
             //std::cout<<"is player in?"<<isPlayerIn[i]<<std::endl;
@@ -196,7 +220,8 @@ void TerminalState::CreateRewards()
                     allcards[k+2] = tableCards.at(k);
                 }
                 //handValues.Add(Global.handEvaluator.Evaluate(cardsBitmask));
-                handValues.push_back(Evaluator::shared_instance().Lookuphand(allcards));
+                handValues.at(i) = Evaluator::shared_instance().Lookuphand(allcards);
+                //handValues.push_back(Evaluator::shared_instance().Lookuphand(allcards));
             }
         }
         // temphandval contains values of each players hand who is in
@@ -226,6 +251,14 @@ void TerminalState::CreateRewards()
 
 
 
+ChanceState::~ChanceState(){
+    
+    //std::cout << "Boyyy I was called " <<std::endl;
+    
+    //delete []stacks;
+    //delete []bets;
+    
+}
 
 
 ChanceState::ChanceState()
@@ -300,13 +333,15 @@ void ChanceState::CreateChildren(){
                 lastToMoveTemp = i;
             
         }
+        lastToMoveTemp = playerToMove;//NEW
+        playerToMove = (playerToMove + 1)%2; //NEW
     }
     
     std::vector<std::vector<int>> playerCardsNew(playerCards);
     std::vector<int> tableCardsNew(tableCards);
     
     switch (bettingRound) {
-        case 0:
+        case 0: {
             Deck::shared_instance().Shuffle(); 
             for(int i = 0;i<nofPlayers;++i){
                 std::vector<int> tmp{Deck::shared_instance().Draw(i*2),Deck::shared_instance().Draw(i*2+1)};
@@ -314,23 +349,23 @@ void ChanceState::CreateChildren(){
                 //playerCardsNew.push_back(Deck::shared_instance().Draw(i*2+1));
                 
             }
-            break;
+        }break;
             
-        case 1:
+        case 1: {
             
             tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 0));
             tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 1));
             tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 2));
-            break;
+        }break;
             
-        case 2:
+        case 2: {
             Deck::shared_instance().Shuffle(nofPlayers*2+3);
             tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 3));
-            break;
-        case 3:
+        }break;
+        case 3: {
             Deck::shared_instance().Shuffle(nofPlayers*2+4);
             tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 4));
-            break;
+        }break;
     }
     
     if((GetNumberOfPlayersThatNeedToAct() >= 2) && (bettingRound < 4)){
@@ -368,9 +403,9 @@ State* ChanceState::DoRandomAction(){
 }
 
 
-std::vector<PlayState*>* ChanceState::GetFirstActionStates(){
+std::vector<PlayState*> ChanceState::GetFirstActionStates(){
     
-    std::vector<PlayState*>* gameStates = new std::vector<PlayState*>;
+    std::vector<PlayState*> gameStates ;
     
     int lastToMoveTemp = -1;
     int minRaiseTemp = BB;
@@ -411,12 +446,15 @@ std::vector<PlayState*>* ChanceState::GetFirstActionStates(){
         std::vector<int> tableCardsNew;
         
         hand_unindex(&indexer_2, 0, i, cards);
-        
-        playerCardsNew[0].push_back(int(cards[0]));
-        playerCardsNew[0].push_back(int(cards[1]));
+        std::vector<int> tmp{int(cards[0]),int(cards[1])};
+        playerCardsNew.push_back(tmp);
+//        playerCardsNew.push_back(tmp);
+//        playerCardsNew[0].push_back(int(cards[1]));
+//        playerCardsNew[0].push_back(cari);
+//        playerCardsNew[0].push_back(cari);
         
         //std::cout << "Chance GetFirstActionStates into new Playstate "<< bets[0] <<", " << bets[1] <<std::endl;
-        gameStates->push_back(new PlayState(newBettingRound, playerToMove, lastToMoveTemp, minRaiseTemp, playersInHand, stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn, true));
+        gameStates.push_back(new PlayState(newBettingRound, playerToMove, lastToMoveTemp, minRaiseTemp, playersInHand, stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn, true));
         
         
     }
@@ -670,7 +708,7 @@ void PlayState::CreateChildren(){
         int nextPlayer = GetNextPlayer();
         
         if(GetActivePlayers(newIsPlayerIn) == 1){
-            //std::cout << "Terminal from Playstate 3" << std::endl;
+            //std::cout << "Terminal from Playstate 3 with get next player: " << newIsPlayerIn[0]<<","<<newIsPlayerIn[1]<<std::endl;
             children.push_back(new TerminalState(newStacks, newBets, newHistory, playerCards, tableCards, newLastActions, newIsPlayerIn));
             
         }

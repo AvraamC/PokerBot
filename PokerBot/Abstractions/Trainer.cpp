@@ -21,8 +21,8 @@ Trainer::Trainer(int threadIndex){
 };
 
 void Trainer::ResetGame(){
-    
-        rootState = new ChanceState();
+    delete rootState;
+    rootState = new ChanceState();
 }
 
 void Trainer::UpdateStrategy(State& gs, int traverser){
@@ -42,6 +42,7 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
         Infoset* infoset = gs.GetInfoset();
         float* sigma = infoset->CalculateStrategy(); //change 3 to len_sigma
         int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
+        delete []sigma;
         gs.CreateChildren();
         gs = *gs.children.at(randomIndex);
         
@@ -130,10 +131,11 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 {
                     if (explored->at(i))
                     {
-                        infoset->regret[i] += expectedValsChildren->at(i) - expectedVal;
-                        infoset->regret[i] = std::max(float(regretFloor), infoset->regret[i]);
+                        infoset->regret[i] += int(expectedValsChildren->at(i) - expectedVal);
+                        infoset->regret[i] = std::max(regretFloor, infoset->regret[i]);
                     }
                 }
+                delete []sigma;
                 return expectedVal;
                 
                 
@@ -155,9 +157,10 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 }
                 for (int i = 0; i < gs.children.size(); ++i)
                 {
-                    infoset->regret[i] += expectedValsChildren->at(i) - expectedVal;
-                    infoset->regret[i] = std::max(float(regretFloor), infoset->regret[i]);
+                    infoset->regret[i] += int(expectedValsChildren->at(i) - expectedVal);
+                    infoset->regret[i] = std::max(regretFloor, infoset->regret[i]);
                 }
+                delete []sigma;
                 return expectedVal;
             }
         }
@@ -168,7 +171,8 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
 
             int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //specify length
             gs.CreateChildren();
-
+            
+            delete []sigma;
             return TraverseMCCFRPruned(*gs.children.at(randomIndex), traverser);
         }
 }
@@ -221,6 +225,7 @@ void Trainer::PlayOneGame(){
             float* sigma = infoset->CalculateStrategy(); //len regret
 
             int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //len regret
+            delete []sigma;
             gs->CreateChildren();
             gs = gs->children.at(randomIndex);
             //Console.Write(gs.history[gs.history.Count - 1]);
@@ -269,18 +274,20 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
             //std::cout << "Turn of Player : "<< gs->playerToMove << std::endl;
 
             Infoset infoset;
-            if (mainPlayer == gs->playerToMove)
+            infoset = *gs->GetInfoset();
+            /*if (mainPlayer == gs->playerToMove)
             {
                 infoset = *gs->GetInfoset();
             }
             else
             {
                 infoset = *gs->GetInfosetSecondary();
-            }
+            }*/
 
             float* sigma = infoset.CalculateStrategy(); //len_regret missing
 
             int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret missing
+            delete []sigma;
             gs->CreateChildren();
             gs = gs->children.at(randomIndex);
 
@@ -327,10 +334,11 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
         }
         for (int i = 0; i < gs.children.size(); ++i)
         {
-            infoset.regret[i] += expectedValsChildren.at(i) - expectedVal;
-            infoset.regret[i] = std::max(float(regretFloor), infoset.regret[i]);
+            infoset.regret[i] += int(expectedValsChildren.at(i) - expectedVal);
+            infoset.regret[i] = std::max(regretFloor, infoset.regret[i]);
         }
         //std::cout<<"On the comeup"<<std::endl;
+        delete []sigma;
         return expectedVal;
     }
     else
@@ -341,6 +349,7 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
         float* sigma = infoset.CalculateStrategy(); //len_regret
 
         int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+        delete []sigma;
         //std::cout <<"Creating those children!!!!!!!!!!!! " <<std::endl;
         gs.CreateChildren();
         //std::cout <<"DONE with those children!!!!!!!!!!!! " <<std::endl;
@@ -403,3 +412,75 @@ void Trainer::EnumerateActionSpace(State& gs)
 void Trainer::EnumerateActionSpace(){
     EnumerateActionSpace(*rootState);
 }
+
+void Trainer::PrintStatistics(long iterations){
+    
+    ResetGame();
+    std::vector<PlayState*> gs = dynamic_cast<ChanceState*>(rootState)->GetFirstActionStates();
+    std::cout << "Printing Statistics: "<<std::endl;
+    int maxOutput = -1; // todo
+    for(PlayState* ps : gs)
+    {
+        if (maxOutput < 0)
+            break;
+        
+        maxOutput--;
+
+        Infoset* infoset = ps->GetInfoset();
+
+//        Hand hand = new Hand();
+//        hand.Cards.Add(new Card(ps.playerCards[ps.playerToMove].Item1));
+//        hand.Cards.Add(new Card(ps.playerCards[ps.playerToMove].Item2));
+//        hand.PrintColoredCards("\n");
+        std::vector<ACTION> actions = ps->GetValidActions();
+
+        for (int j = 0; j < actions.size(); ++j)
+        {
+            if (actions[j] == ACTION::FOLD)
+            {
+                std::cout <<"FOLD: "<<std::endl;
+            }
+            if (actions[j] == ACTION::CALL)
+            {
+                std::cout <<"CALL: "<<std::endl;
+            }
+            if (actions[j] == ACTION::RAISE1)
+            {
+                std::cout <<raises[0] << "*POT "<<std::endl;
+            }
+            if (actions[j] == ACTION::RAISE2)
+            {
+                std::cout <<raises[1] << "*POT "<<std::endl;
+            }
+            if (actions[j] == ACTION::RAISE3)
+            {
+                std::cout <<raises[2] << "*POT "<<std::endl;
+            }
+            if (actions[j] == ACTION::ALLIN)
+            {
+                std::cout << "ALLIN: " <<std::endl;
+            }
+            std::cout <<"Regret: " << infoset->regret[j] << " "<<std::endl;
+            std::cout <<"ActionCounter: " << infoset->actionCounter[j] << " "<<std::endl;
+        }
+        std::cout <<std::endl;
+    }
+    std::cout <<"Number of infosets: " << nodeMap.size()<<std::endl;
+    std::cout <<"Number of training iterations: " << iterations<<std::endl;
+
+    for(auto states : gs)
+        delete states;
+    gs.clear();
+}
+/*
+void Trainer::ComputeNERec(State& gs){
+    
+    if gs is TerminalState:
+        return;
+    
+    i = gs.infoset;
+    
+    if gs is ChanceState
+        nash_equilibrium[i] =
+    
+}*/

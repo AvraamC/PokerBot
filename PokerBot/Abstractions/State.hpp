@@ -60,7 +60,7 @@ public:
     int BettingRound();
     virtual State* DoRandomAction();
     virtual float GetReward(int traverser);
-    
+    virtual ~State();
     virtual int whichState()=0;
 };
 
@@ -100,15 +100,17 @@ public:
     
 class ChanceState : public State {
 public:
+    ~ChanceState();
     ChanceState();
     ChanceState(int bettingRound, int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,
                 std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                 bool* isPlayerIn);
     void CreateChildren() override;
     State* DoRandomAction() override;
-    std::vector<PlayState*>* GetFirstActionStates();// = new std::vector<PlayState>;
+    std::vector<PlayState*> GetFirstActionStates();// = new std::vector<PlayState>;
     bool IsPlayerInHand(int player) override;
     int whichState() override;
+    
 };
     
 

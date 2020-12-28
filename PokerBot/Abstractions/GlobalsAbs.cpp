@@ -15,8 +15,8 @@ const float raises[3] = {1.f,1.5f,2.f};
 
 const int buyIn = 200;
 const int nofPlayers = 2; // !=2 not tested yet TODO
-const int C = -100000;
-const int regretFloor = -110000;
+const int C = -100000; //Pruning threshold set to -300.000.000 in paper
+const int regretFloor = -110000; //Regret floor set to -310.000.000 in paper
 
 const int BB = 2;
 const int SB = 1;

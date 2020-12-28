@@ -16,8 +16,9 @@ Infoset::Infoset(int actions){
     this->len_regret = actions;
     if (actions != 0){
         // chance node
-        regret = new float[actions];
-        actionCounter = new float[actions];
+        regret = new int[actions];
+        //actionCounter = new float[actions];
+        actionCounter = new int[actions];
     }
     
 };
@@ -31,18 +32,18 @@ float* Infoset::CalculateStrategy(){
     float sum = 0;
     float* moveProbs = new float[len_regret];
     for (int a = 0; a < len_regret; ++a){
-        sum += fmax(0, regret[a]);
+        sum += fmax(0, float(regret[a]));
         }
     for (int a = 0; a < len_regret; ++a){
         if (sum > 0){
-            moveProbs[a] = fmax(0, regret[a]) / sum;
+            moveProbs[a] = fmax(0, float(regret[a])) / sum;
         }
         else{
             moveProbs[a] = 1.0f / len_regret;
         }
     
     }
-    return moveProbs;
+    return moveProbs; //check this and maybe delete afterwards
 };
     
 float* Infoset::GetFinalStrategy(){

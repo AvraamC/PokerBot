@@ -15,8 +15,9 @@ class Infoset{
 
 public:
     
-    float* regret;
-    float* actionCounter;
+    int* regret;
+    int* actionCounter;
+    //float* actionCounter;
     int len_regret = -1;
     
 public:
