@@ -10,11 +10,17 @@
 
 #include <stdio.h>
 #include <random>
+#include <vector>
+#include <map>
+#include <string>
 extern "C"{
 #include "Isomorphisms/hand_index.h"
 }
+#include "Infoset.hpp"
 
 extern const int NOF_THREADS; //für OpenMP
+
+extern const float raises[3];
 
 //public static List<float> raises = new List<float>() { 1f, 1.5f, 2.0f}; // fraction of current pot
 extern const int buyIn;
@@ -60,10 +66,12 @@ extern int HR[32487834];
 
 //public static ConcurrentDictionary<string, Infoset> nodeMap = new ConcurrentDictionary<string, Infoset>(Global.NOF_THREADS, 1000000);
 //public static ConcurrentDictionary<string, Infoset> nodeMapBaseline = new ConcurrentDictionary<string, Infoset>(Global.NOF_THREADS, 1000000);
+extern std::map<std::string, Infoset*> nodeMap;
 
 //public static ThreadLocal<Deck> Deck = new ThreadLocal<Deck>(() => new Deck());
 
-enum ACTION
+
+enum class ACTION
 {
     NONE,
     FOLD,
@@ -78,5 +86,26 @@ enum ACTION
     RAISE6,
     ALLIN
 };
+
+extern std::map<ACTION,std::string> MapAction;
+//
+//string enum_to_string(ACTION type) {
+//   switch(type) {
+//      case Tiger:
+//         return "Tiger";
+//      case Elephant:
+//         return "Elephant";
+//      case Bat:
+//         return "Bat";
+//      case Dog:
+//         return "Dog";
+//      case Cat:
+//         return "Cat";
+//      case Mouse:
+//         return "Mouse";
+//      default:
+//         return "Invalid animal";
+//   }
+//}
 
 #endif /* GlobalsAbs_hpp */

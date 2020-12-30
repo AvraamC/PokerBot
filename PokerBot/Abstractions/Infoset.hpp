@@ -15,14 +15,19 @@ class Infoset{
 
 public:
     
-    float* regret;
-    float* actionCounter;
+
+    int* regret;
+    int* actionCounter;
+    //float* actionCounter;
+    int len_regret = -1;
+
     
 public:
     Infoset();
     Infoset(int actions);
-    float* CalculateStrategy(int len_regret);
-    float* GetFinalStrategy(int len_regret);
+
+    float* CalculateStrategy();
+    float* GetFinalStrategy();
 };
 
 

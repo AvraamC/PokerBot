@@ -13,18 +13,23 @@
 #include <string>
 #include "GlobalsAbs.hpp"
 #include "Infoset.hpp"
+#include "OCHS.hpp"
+#include "EMDTable.hpp"
 
 class State{
 public:
-    std::vector<int>* PlayerCards = new std::vector<int>;
-    std::vector<int>* TableCards = new std::vector<int>;
+    
+    
+    
+    std::vector<std::vector<int>> playerCards;// = new std::vector<std::vector<int>>;
+    std::vector<int> tableCards;// = new std::vector<int>;
     int* stacks = new int[nofPlayers];
     int* bets = new int[nofPlayers];
     int* rewards = new int[nofPlayers];
-    int* isPlayerIn = new int[nofPlayers];
+    bool* isPlayerIn = new bool[nofPlayers];
     
 
-    std::vector<State> children;
+    std::vector<State*> children;// = new std::vector<State*>;
     int playerToMove = 2 % nofPlayers;
     int bettingRound = 0; // 0, 1, 2, 3 (0 deal player cards, 1 first betting round, 1 deal flop)
     int playersInHand = 0;
@@ -34,26 +39,29 @@ public:
     int actionCount = -1;
     std::string infosetString;
     bool infosetStringGenerated = false;
-    std::vector<ACTION>* history = new std::vector<ACTION>;
+    std::vector<ACTION> history;// = new std::vector<ACTION>;
 
-    ACTION* lastActions;// = new ACTION[Global.nofPlayers];
+    std::vector<ACTION> lastActions{ACTION::NONE,ACTION::NONE};
+    
     
 public:
+    //(const OCHSTable &ochstable,const EMDTable &emdtable);
     int GetNextPlayer();
     int GetNextPlayer(int lastToMoveTemp);
     int GetLastPlayer(int playerThatRaised);
     int GetNumberOfPlayersThatNeedToAct();
     int GetActivePlayers(bool* newIsPlayerIn);
     int GetNumberOfAllInPlayers();
-    void CreateChildren();
-    bool IsPlayerInHand(int traverser):
-    Infoset GetInfoset();
-    Infoset GetInfosetSecondary();
-    bool IsPlayerTurn(int traverser);
+
+    virtual void CreateChildren();
+    virtual bool IsPlayerInHand(int traverser);
+    virtual Infoset* GetInfoset();
+    virtual Infoset* GetInfosetSecondary();
+    virtual bool IsPlayerTurn(int traverser);
     int BettingRound();
-    State DoRandomAction();
-    float GetReward(int traverser);
-    
+    virtual State* DoRandomAction();
+    virtual float GetReward(int traverser);
+    virtual ~State();
     virtual int whichState()=0;
 };
 
@@ -62,14 +70,11 @@ private:
     bool rewardGenerated = false;
     
 public:
-    TerminalState(int* stacks, int* bets, std::vector<ACTION> history,
-                 std::vector<int> playerCards, std::vector<int> tableCards, ACTION* lastActions,
+    TerminalState(int* stacks, int* bets, std::vector<ACTION> history,std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                   bool* isPlayerIn);
-    
-    float GetReward(int player);
+    float GetReward(int player) override;
     void CreateRewards();
-    int whichState(); //return 1,2,3
-    
+    int whichState() override; //return 1,2,3
 };
     
     
@@ -77,32 +82,31 @@ class PlayState : public State{
     
 public:
     PlayState(int bettingRound, int playerToMove, int lastToMove, int minRaise,
-              int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,
-              std::vector<int> playerCards, std::vector<int> tableCards, ACTION* lastActions,
-              bool* isPlayerIn);
-    
-    void CreateChildren();
+              int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,bool* isPlayerIn,bool isBettingOpen);
+
+    void CreateChildren() override;
     int GetValidActionsCount();
-    std::vector<ACTION>* GetValidActions = new std::vector<ACTION>;
-    bool IsPlayerTurn(int player);
-    bool IsPlayerInHand(int player);
-    Infoset GetInfoset();
-    Infoset GetInfosetSecondary();
-    int whichState();
+    std::vector<ACTION> GetValidActions();// = new std::vector<ACTION>;
+    bool IsPlayerTurn(int player) override;
+    bool IsPlayerInHand(int player) override;
+    Infoset* GetInfoset() override;
+    Infoset* GetInfosetSecondary() override;
+    int whichState() override;
 };
     
     
 class ChanceState : public State {
 public:
+    ~ChanceState();
     ChanceState();
     ChanceState(int bettingRound, int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,
-                std::vector<int> playerCards, std::vector<int> tableCards, ACTION* lastActions,
+                std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                 bool* isPlayerIn);
-    void CreateChildren();
-    State DoRandomAction();
-    std::vector<PlayState>* GetFirstActionStates = new std::vector<PlayState>;
-    bool IsPlayerInHand(int player);
-    int whichState();
+    void CreateChildren() override;
+    State* DoRandomAction() override;
+    std::vector<PlayState*> GetFirstActionStates();// = new std::vector<PlayState>;
+    bool IsPlayerInHand(int player) override;
+    int whichState() override;
 };
     
 
