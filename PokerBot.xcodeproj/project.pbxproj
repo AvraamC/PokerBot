@@ -53,6 +53,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		20354157259CD39F00336343 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 		2054D9B4255B580D00F0CDBA /* libomp.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libomp.dylib; path = ../../../../../../usr/local/lib/libomp.dylib; sourceTree = "<group>"; };
 		2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PokerBot copy.entitlements"; sourceTree = "<group>"; };
 		2054D9DB25616B2800F0CDBA /* Trainer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Trainer.cpp; sourceTree = "<group>"; };
@@ -143,6 +144,7 @@
 			children = (
 				2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */,
 				20AE57CC251D581700AA9B50 /* Notes.md */,
+				20354157259CD39F00336343 /* .gitignore */,
 				20AE57CD251D581700AA9B50 /* README.md */,
 				20AE57C1251D55B700AA9B50 /* PokerBot */,
 				20AE57C0251D55B700AA9B50 /* Products */,
