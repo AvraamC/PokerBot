@@ -45,6 +45,7 @@
 		20354125259A87C800336343 /* State.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2030419A256A7C9C00D7668A /* State.cpp */; };
 		2035412B259A87CD00336343 /* Trainer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2030419E256A7C9C00D7668A /* Trainer.cpp */; };
 		20354131259A87D100336343 /* Deck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20584DE8256DC968002A1748 /* Deck.cpp */; };
+		2035415F259CDF7C00336343 /* pokerlib.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20AE5823252E178400AA9B50 /* pokerlib.cpp */; };
 		2054D9B5255B580D00F0CDBA /* libomp.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 2054D9B4255B580D00F0CDBA /* libomp.dylib */; };
 		20584DE4256DBF56002A1748 /* Trainer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 2030419E256A7C9C00D7668A /* Trainer.cpp */; };
 		20584DEA256DC968002A1748 /* Deck.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 20584DE8256DC968002A1748 /* Deck.cpp */; };
@@ -152,11 +153,11 @@
 		20907A9F25474865003968F5 /* GlobalsAbs.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = GlobalsAbs.hpp; sourceTree = "<group>"; };
 		20907AA325486AAE003968F5 /* KmeansAlg.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = KmeansAlg.cpp; sourceTree = "<group>"; };
 		20907AA425486AAE003968F5 /* KmeansAlg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KmeansAlg.hpp; sourceTree = "<group>"; };
-		20A36AC82572C7AF002768B0 /* EMDTurnHistogram.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDTurnHistogram.txt; path = PokerBot/EMDTurnHistogram.txt; sourceTree = SOURCE_ROOT; };
-		20A36AC92572C7AF002768B0 /* OCHSRiverClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSRiverClusters.txt; path = PokerBot/OCHSRiverClusters.txt; sourceTree = SOURCE_ROOT; };
+		20A36AC82572C7AF002768B0 /* old_EMDTurnHistogram.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_EMDTurnHistogram.txt; path = PokerBot/old_EMDTurnHistogram.txt; sourceTree = SOURCE_ROOT; };
+		20A36AC92572C7AF002768B0 /* old_OCHSRiverClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_OCHSRiverClusters.txt; path = PokerBot/old_OCHSRiverClusters.txt; sourceTree = SOURCE_ROOT; };
 		20A36ACA2572C7AF002768B0 /* OCHSRiverHistograms.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSRiverHistograms.txt; path = PokerBot/OCHSRiverHistograms.txt; sourceTree = SOURCE_ROOT; };
-		20A36ACB2572C7AF002768B0 /* EMDTurnTable.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDTurnTable.txt; path = PokerBot/EMDTurnTable.txt; sourceTree = SOURCE_ROOT; };
-		20A36ACC2572C7AF002768B0 /* OCHSOpponentClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSOpponentClusters.txt; path = PokerBot/OCHSOpponentClusters.txt; sourceTree = SOURCE_ROOT; };
+		20A36ACB2572C7AF002768B0 /* old_EMDTurnTable.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_EMDTurnTable.txt; path = PokerBot/old_EMDTurnTable.txt; sourceTree = SOURCE_ROOT; };
+		20A36ACC2572C7AF002768B0 /* old_OCHSOpponentClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_OCHSOpponentClusters.txt; path = PokerBot/old_OCHSOpponentClusters.txt; sourceTree = SOURCE_ROOT; };
 		20AE57BF251D55B700AA9B50 /* PokerBot */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = PokerBot; sourceTree = BUILT_PRODUCTS_DIR; };
 		20AE57CC251D581700AA9B50 /* Notes.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = Notes.md; sourceTree = "<group>"; };
 		20AE57CD251D581700AA9B50 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -257,7 +258,6 @@
 			children = (
 				2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */,
 				20AE57CC251D581700AA9B50 /* Notes.md */,
-				20354157259CD39F00336343 /* .gitignore */,
 				20AE57CD251D581700AA9B50 /* README.md */,
 				20AE57C1251D55B700AA9B50 /* PokerBot */,
 				20AE57C0251D55B700AA9B50 /* Products */,
@@ -327,19 +327,13 @@
 				20D16262254EDE200013022B /* AbsMain.hpp */,
 				20D1625C254B7EDD0013022B /* Utils.cpp */,
 				20D1625D254B7EDD0013022B /* Utils.hpp */,
-				20A36AC82572C7AF002768B0 /* EMDTurnHistogram.txt */,
-				20A36ACB2572C7AF002768B0 /* EMDTurnTable.txt */,
-				20A36ACC2572C7AF002768B0 /* OCHSOpponentClusters.txt */,
-				20A36AC92572C7AF002768B0 /* OCHSRiverClusters.txt */,
+				20A36AC82572C7AF002768B0 /* old_EMDTurnHistogram.txt */,
+				20A36ACB2572C7AF002768B0 /* old_EMDTurnTable.txt */,
+				20A36ACC2572C7AF002768B0 /* old_OCHSOpponentClusters.txt */,
+				20A36AC92572C7AF002768B0 /* old_OCHSRiverClusters.txt */,
 				20A36ACA2572C7AF002768B0 /* OCHSRiverHistograms.txt */,
 				20907A9E25474865003968F5 /* GlobalsAbs.cpp */,
-				2054D9DB25616B2800F0CDBA /* Trainer.cpp */,
-				2054D9DC25616B2800F0CDBA /* Trainer.hpp */,
-				2054D9E025616E3B00F0CDBA /* State.cpp */,
-				2054D9E125616E3B00F0CDBA /* State.hpp */,
 				206E8D1D2558A23D00EEC66B /* EMDTable.cpp */,
-				2054D9E5256174A600F0CDBA /* Infoset.cpp */,
-				2054D9E6256174A600F0CDBA /* Infoset.hpp */,
 				206E8D1E2558A23D00EEC66B /* EMDTable.hpp */,
 				20907A9F25474865003968F5 /* GlobalsAbs.hpp */,
 				20907A9325474032003968F5 /* OCHS.hpp */,
@@ -587,6 +581,7 @@
 				203540E2259A76EF00336343 /* deck.c in Sources */,
 				203540E3259A76EF00336343 /* KmeansAlg.cpp in Sources */,
 				20354125259A87C800336343 /* State.cpp in Sources */,
+				2035415F259CDF7C00336343 /* pokerlib.cpp in Sources */,
 				203540E4259A76EF00336343 /* hand_index.c in Sources */,
 				203540E5259A76EF00336343 /* EMDTable.cpp in Sources */,
 			);
@@ -634,9 +629,7 @@
 			files = (
 				20D1628625531BEC0013022B /* Random.cpp in Sources */,
 				20907AA025474865003968F5 /* GlobalsAbs.cpp in Sources */,
-				2054D9E225616E3C00F0CDBA /* State.cpp in Sources */,
 				20AE58D82530703900AA9B50 /* check-main.c in Sources */,
-				2054D9E7256174A600F0CDBA /* Infoset.cpp in Sources */,
 				20D162812552F9A70013022B /* PokerEvaluator.cpp in Sources */,
 				20D16272254EF1FC0013022B /* Utils.cpp in Sources */,
 				20304149256961EE00D7668A /* mtrand.cpp in Sources */,

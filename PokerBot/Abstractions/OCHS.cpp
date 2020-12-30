@@ -54,7 +54,7 @@ OCHSTable::OCHSTable()
     ClusterRiver();
     SaveToFile();
     }
-}
+//}
 
 
 void OCHSTable::CalculateOCHSOpponentClusters(){

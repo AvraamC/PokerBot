@@ -23,11 +23,11 @@ const int SB = 1;
 
 // information abstraction parameters, currently this would be a
 // 169 - 200 - 200 - 200 abstraction, where the river is bucketed using OCHS and the turn and flop using EMD
-const int nofRiverBuckets = 50;//1000;
-const int nofTurnBuckets = 20;//1000;
-const int nofFlopBuckets = 50;//1000;
+const int nofRiverBuckets = 200;//1000;
+const int nofTurnBuckets = 200;//1000;
+const int nofFlopBuckets = 200;//1000;
 // 100k or even 1 million shouldn't take too much time compared to the rest of the information abstraction
-const int nofMCSimsPerPreflopHand = 500;
+const int nofMCSimsPerPreflopHand = 5000;
 // for the river, determines the river histogram size (in theory could be up to 169 but will be very slow) default 8
 const int nofOpponentClusters = 8;//16;
 const int flopHistogramSize = 50;

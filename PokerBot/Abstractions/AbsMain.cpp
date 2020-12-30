@@ -226,7 +226,7 @@ int main(int argc, char** argv){
     #pragma omp critical
     std::cout << "Greetings from thread "<< omp_get_thread_num()<<"/"<< omp_get_num_threads()<<std::endl;
     
-    omp_set_num_threads(3);
+    omp_set_num_threads(6);
     
     #pragma omp parallel
     #pragma omp critical

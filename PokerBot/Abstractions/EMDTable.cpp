@@ -24,7 +24,7 @@ EMDTable::EMDTable()
     flopIndices = nullptr;
     turnIndices = nullptr;
     
-    //LoadFromFile();
+    LoadFromFile();
     
     if(turnIndices == nullptr){
         if(histogramsTurn == nullptr){
@@ -64,7 +64,7 @@ void EMDTable::GenerateTurnHistograms(){
     
     //for(int i=0;i<indexer_2_4.round_size[1];++i){ REAL LOOP!
     #pragma omp parallel for schedule(dynamic)
-    for(int i=0;i<indexer_2_4.round_size[1];i+=10){
+    for(int i=0;i<indexer_2_4.round_size[1];++i){
 
         
         std::cout << omp_get_thread_num() << ": EMDTable: Calculating Turn histograms "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
@@ -161,7 +161,7 @@ void EMDTable::GenerateFlopHistograms(){
 
     //for(int i = 0;i<indexer_2_3.round_size[1];++i){ REAL LOOP!
     #pragma omp parallel for schedule(dynamic)
-    for(int i = 0;i<indexer_2_3.round_size[1];i+=10){
+    for(int i = 0;i<indexer_2_3.round_size[1];++i){
         
         std::cout << omp_get_thread_num() << ": EMDTable: Calculating Flop histograms "<< (float(i)/indexer_2_3.round_size[1]*100) << "/100 %" << std::endl;
 
