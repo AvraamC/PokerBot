@@ -78,5 +78,5 @@ DerivedData/
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 
-!**/Abstractions/Trainer.hpp
+**/Abstractions/*.hpp
 # End of https://www.toptal.com/developers/gitignore/api/xcode,c++
