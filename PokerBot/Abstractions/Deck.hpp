@@ -16,11 +16,11 @@ private:
     int removedCards;
     int position;
 public:
-    static Deck &shared_instance() {static Deck deck; return deck;}
+    //static Deck &shared_instance() {static Deck deck; return deck;}
     void Shuffle(int from=0);
     int* Draw_(int count);
     int Draw(int pos);
-private:
+//private:
     Deck(int removedCards=0);
 };
 #endif /* Deck_hpp */

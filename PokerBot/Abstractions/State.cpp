@@ -20,6 +20,17 @@ State::State(const OCHSTable &ochstable,const EMDTable &emdtable){
     riverIndices = ochstable.riverIndices;
 }*/
 
+void State::DestroyRecursive(State* node){
+    
+    if(node)
+    {
+        for(auto child:node->children){
+            DestroyRecursive(child);
+        }
+        delete node;
+    }
+}
+
 State::~State(){
     //std::cout << "State del" <<std::endl;
     delete []stacks;
@@ -110,7 +121,7 @@ int State::GetNumberOfAllInPlayers(){
     return numAllIn;
 }
 
-void State::CreateChildren(){}
+void State::CreateChildren(Deck& deckk){}
 
 bool State::IsPlayerInHand(int traverser){return 0;}
 
@@ -125,7 +136,7 @@ int State::BettingRound(){
     return bettingRound;
 }
 
-State* State::DoRandomAction(){return nullptr;}
+State* State::DoRandomAction(Deck& deckk){return nullptr;}
 
 float State::GetReward(int traverser){return 0;}
 
@@ -307,7 +318,7 @@ ChanceState::ChanceState(int bettingRound, int playersInHand,int* stacks, int* b
 
 int ChanceState::whichState(){return 1;}
 
-void ChanceState::CreateChildren(){
+void ChanceState::CreateChildren(Deck& deckk){
     
     if(children.size() != 0)
         return;
@@ -345,9 +356,12 @@ void ChanceState::CreateChildren(){
     
     switch (bettingRound) {
         case 0: {
-            Deck::shared_instance().Shuffle(); 
+            deckk.Shuffle();
+            
+            //Deck::shared_instance().Shuffle();
             for(int i = 0;i<nofPlayers;++i){
-                std::vector<int> tmp{Deck::shared_instance().Draw(i*2),Deck::shared_instance().Draw(i*2+1)};
+                //std::vector<int> tmp{Deck::shared_instance().Draw(i*2),Deck::shared_instance().Draw(i*2+1)};
+                std::vector<int> tmp{deckk.Draw(i*2),deckk.Draw(i*2+1)};
                 playerCardsNew.push_back(tmp);
                 //playerCardsNew.push_back(Deck::shared_instance().Draw(i*2+1));
                 
@@ -356,18 +370,25 @@ void ChanceState::CreateChildren(){
             
         case 1: {
             
-            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 0));
-            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 1));
-            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 2));
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 0));
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 1));
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 2));
+            tableCardsNew.push_back(deckk.Draw(nofPlayers*2 + 0));
+            tableCardsNew.push_back(deckk.Draw(nofPlayers*2 + 1));
+            tableCardsNew.push_back(deckk.Draw(nofPlayers*2 + 2));
         }break;
             
         case 2: {
-            Deck::shared_instance().Shuffle(nofPlayers*2+3);
-            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 3));
+            //Deck::shared_instance().Shuffle(nofPlayers*2+3);
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 3));
+            //deckk.Shuffle(nofPlayers*2+3);
+            tableCardsNew.push_back(deckk.Draw(nofPlayers*2 + 3));
         }break;
         case 3: {
-            Deck::shared_instance().Shuffle(nofPlayers*2+4);
-            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 4));
+            //Deck::shared_instance().Shuffle(nofPlayers*2+4);
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 4));
+            //deckk.Shuffle(nofPlayers*2+4);
+            tableCardsNew.push_back(deckk.Draw(nofPlayers*2 + 4));
         }break;
     }
     
@@ -398,9 +419,9 @@ void ChanceState::CreateChildren(){
 }
 
 
-State* ChanceState::DoRandomAction(){
+State* ChanceState::DoRandomAction(Deck& deckk){
     
-    CreateChildren();
+    CreateChildren(deckk);
     return children.at(0);
     
 }
@@ -507,7 +528,7 @@ PlayState::PlayState(int bettingRound, int playerToMove, int lastToMove, int min
 
 int PlayState::whichState(){return 0;}
 
-void PlayState::CreateChildren(){
+void PlayState::CreateChildren(Deck& deckk){
     
     if(children.size() != 0)
         return;

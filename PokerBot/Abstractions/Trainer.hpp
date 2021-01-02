@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include "State.hpp"
+#include "Deck.hpp"
 
 class Trainer{
     
@@ -17,6 +18,7 @@ private:
     int threadIndex = 0;
     
 public:
+    Deck deckk;
     State* rootState;
     Trainer(int threadIndex);
     void ResetGame();

@@ -138,6 +138,13 @@
 		203540D325961B9B00336343 /* Bayesian.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Bayesian.cpp; sourceTree = "<group>"; };
 		203540D425961B9B00336343 /* Bayesian.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Bayesian.hpp; sourceTree = "<group>"; };
 		203540EC259A76EF00336343 /* PokerBot OpenMP */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "PokerBot OpenMP"; sourceTree = BUILT_PRODUCTS_DIR; };
+		20399FB4259D18AF0005EC2C /* EMDFlopTable.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDFlopTable.txt; path = PokerBot/EMDFlopTable.txt; sourceTree = SOURCE_ROOT; };
+		20399FB5259D18AF0005EC2C /* EMDTurnHistogram.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDTurnHistogram.txt; path = PokerBot/EMDTurnHistogram.txt; sourceTree = SOURCE_ROOT; };
+		20399FB6259D18AF0005EC2C /* OCHSRiverHistograms.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSRiverHistograms.txt; path = PokerBot/OCHSRiverHistograms.txt; sourceTree = SOURCE_ROOT; };
+		20399FB7259D18AF0005EC2C /* OCHSOpponentClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSOpponentClusters.txt; path = PokerBot/OCHSOpponentClusters.txt; sourceTree = SOURCE_ROOT; };
+		20399FB8259D18AF0005EC2C /* OCHSRiverClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSRiverClusters.txt; path = PokerBot/OCHSRiverClusters.txt; sourceTree = SOURCE_ROOT; };
+		20399FB9259D18AF0005EC2C /* EMDTurnTable.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDTurnTable.txt; path = PokerBot/EMDTurnTable.txt; sourceTree = SOURCE_ROOT; };
+		20399FBA259D18AF0005EC2C /* EMDFlopHistogram.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = EMDFlopHistogram.txt; path = PokerBot/EMDFlopHistogram.txt; sourceTree = SOURCE_ROOT; };
 		2054D9B4255B580D00F0CDBA /* libomp.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libomp.dylib; path = ../../../../../../usr/local/lib/libomp.dylib; sourceTree = "<group>"; };
 		2054D9D2255B64C800F0CDBA /* PokerBot copy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PokerBot copy.entitlements"; sourceTree = "<group>"; };
 		20584DE8256DC968002A1748 /* Deck.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Deck.cpp; sourceTree = "<group>"; };
@@ -153,11 +160,7 @@
 		20907A9F25474865003968F5 /* GlobalsAbs.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = GlobalsAbs.hpp; sourceTree = "<group>"; };
 		20907AA325486AAE003968F5 /* KmeansAlg.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = KmeansAlg.cpp; sourceTree = "<group>"; };
 		20907AA425486AAE003968F5 /* KmeansAlg.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KmeansAlg.hpp; sourceTree = "<group>"; };
-		20A36AC82572C7AF002768B0 /* old_EMDTurnHistogram.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_EMDTurnHistogram.txt; path = PokerBot/old_EMDTurnHistogram.txt; sourceTree = SOURCE_ROOT; };
-		20A36AC92572C7AF002768B0 /* old_OCHSRiverClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_OCHSRiverClusters.txt; path = PokerBot/old_OCHSRiverClusters.txt; sourceTree = SOURCE_ROOT; };
 		20A36ACA2572C7AF002768B0 /* OCHSRiverHistograms.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = OCHSRiverHistograms.txt; path = PokerBot/OCHSRiverHistograms.txt; sourceTree = SOURCE_ROOT; };
-		20A36ACB2572C7AF002768B0 /* old_EMDTurnTable.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_EMDTurnTable.txt; path = PokerBot/old_EMDTurnTable.txt; sourceTree = SOURCE_ROOT; };
-		20A36ACC2572C7AF002768B0 /* old_OCHSOpponentClusters.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = old_OCHSOpponentClusters.txt; path = PokerBot/old_OCHSOpponentClusters.txt; sourceTree = SOURCE_ROOT; };
 		20AE57BF251D55B700AA9B50 /* PokerBot */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = PokerBot; sourceTree = BUILT_PRODUCTS_DIR; };
 		20AE57CC251D581700AA9B50 /* Notes.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = Notes.md; sourceTree = "<group>"; };
 		20AE57CD251D581700AA9B50 /* README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
@@ -327,11 +330,14 @@
 				20D16262254EDE200013022B /* AbsMain.hpp */,
 				20D1625C254B7EDD0013022B /* Utils.cpp */,
 				20D1625D254B7EDD0013022B /* Utils.hpp */,
-				20A36AC82572C7AF002768B0 /* old_EMDTurnHistogram.txt */,
-				20A36ACB2572C7AF002768B0 /* old_EMDTurnTable.txt */,
-				20A36ACC2572C7AF002768B0 /* old_OCHSOpponentClusters.txt */,
-				20A36AC92572C7AF002768B0 /* old_OCHSRiverClusters.txt */,
+				20399FB9259D18AF0005EC2C /* EMDTurnTable.txt */,
+				20399FB7259D18AF0005EC2C /* OCHSOpponentClusters.txt */,
+				20399FB8259D18AF0005EC2C /* OCHSRiverClusters.txt */,
 				20A36ACA2572C7AF002768B0 /* OCHSRiverHistograms.txt */,
+				20399FBA259D18AF0005EC2C /* EMDFlopHistogram.txt */,
+				20399FB4259D18AF0005EC2C /* EMDFlopTable.txt */,
+				20399FB5259D18AF0005EC2C /* EMDTurnHistogram.txt */,
+				20399FB6259D18AF0005EC2C /* OCHSRiverHistograms.txt */,
 				20907A9E25474865003968F5 /* GlobalsAbs.cpp */,
 				206E8D1D2558A23D00EEC66B /* EMDTable.cpp */,
 				206E8D1E2558A23D00EEC66B /* EMDTable.hpp */,

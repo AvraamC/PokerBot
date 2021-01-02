@@ -15,10 +15,10 @@
 #include "Infoset.hpp"
 #include "OCHS.hpp"
 #include "EMDTable.hpp"
+#include "Deck.hpp"
 
 class State{
 public:
-    
     
     
     std::vector<std::vector<int>> playerCards;// = new std::vector<std::vector<int>>;
@@ -52,14 +52,16 @@ public:
     int GetNumberOfPlayersThatNeedToAct();
     int GetActivePlayers(bool* newIsPlayerIn);
     int GetNumberOfAllInPlayers();
+    
+    void DestroyRecursive(State* node);
 
-    virtual void CreateChildren();
+    virtual void CreateChildren(Deck& deckk);
     virtual bool IsPlayerInHand(int traverser);
     virtual Infoset* GetInfoset();
     virtual Infoset* GetInfosetSecondary();
     virtual bool IsPlayerTurn(int traverser);
     int BettingRound();
-    virtual State* DoRandomAction();
+    virtual State* DoRandomAction(Deck& deckk);
     virtual float GetReward(int traverser);
     virtual ~State();
     virtual int whichState()=0;
@@ -84,7 +86,7 @@ public:
     PlayState(int bettingRound, int playerToMove, int lastToMove, int minRaise,
               int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,bool* isPlayerIn,bool isBettingOpen);
 
-    void CreateChildren() override;
+    void CreateChildren(Deck& deckk) override;
     int GetValidActionsCount();
     std::vector<ACTION> GetValidActions();// = new std::vector<ACTION>;
     bool IsPlayerTurn(int player) override;
@@ -102,8 +104,8 @@ public:
     ChanceState(int bettingRound, int playersInHand,int* stacks, int* bets, std::vector<ACTION> history,
                 std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                 bool* isPlayerIn);
-    void CreateChildren() override;
-    State* DoRandomAction() override;
+    void CreateChildren(Deck& deckk) override;
+    State* DoRandomAction(Deck& deckk) override;
     std::vector<PlayState*> GetFirstActionStates();// = new std::vector<PlayState>;
     bool IsPlayerInHand(int player) override;
     int whichState() override;

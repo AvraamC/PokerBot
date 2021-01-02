@@ -18,9 +18,11 @@ Trainer::Trainer(int threadIndex){
     //Deck::shared_instance().newInit(); //implement (if needed)
     rootState = new ChanceState();
     this -> threadIndex = threadIndex;
+    std::cout << "The index is: " << this->threadIndex <<std::endl;
 };
 
 void Trainer::ResetGame(){
+    //rootState->DestroyRecursive(rootState);
     delete rootState;
     rootState = new ChanceState();
 }
@@ -34,7 +36,7 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
     }
     else if (gs.whichState() == 1)
     {
-        gs = *gs.DoRandomAction(); // oder einfach gs selbst modifizieren mit void? check hier nochmal
+        gs = *gs.DoRandomAction(deckk); // oder einfach gs selbst modifizieren mit void? check hier nochmal
         UpdateStrategy(gs, traverser);
     }
     else if (gs.IsPlayerTurn(traverser))
@@ -43,7 +45,7 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
         float* sigma = infoset->CalculateStrategy(); //change 3 to len_sigma
         int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
         delete []sigma;
-        gs.CreateChildren();
+        gs.CreateChildren(deckk);
         gs = *gs.children.at(randomIndex);
         
         infoset->actionCounter[randomIndex]++;
@@ -51,7 +53,7 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
         UpdateStrategy(gs, traverser);
     }
     else{
-        gs.CreateChildren();
+        gs.CreateChildren(deckk);
         for(State* state : gs.children){
             UpdateStrategy(*state, traverser);
             }
@@ -96,7 +98,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
         else if (gs.whichState() == 1)
         {
             // sample a from chance
-            gs.DoRandomAction();
+            gs.DoRandomAction(deckk);
             return TraverseMCCFRPruned(gs, traverser);
         }
         else if (gs.IsPlayerTurn(traverser))
@@ -109,7 +111,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 float* sigma = infoset->CalculateStrategy(); //replace 3 with len_regrets
                 float expectedVal = 0.0f;
 
-                gs.CreateChildren();
+                gs.CreateChildren(deckk);
                 std::vector<float>* expectedValsChildren = new std::vector<float>;
                 std::vector<bool>* explored = new std::vector<bool>;
                 
@@ -148,7 +150,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 float* sigma = infoset->CalculateStrategy(); //change to len_regret!!!
                 float expectedVal = 0.0f;
 
-                gs.CreateChildren();
+                gs.CreateChildren(deckk);
                 std::vector<float>* expectedValsChildren = new std::vector<float>();
                 for (int i = 0; i < gs.children.size(); ++i)
                 {
@@ -170,7 +172,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
             float* sigma = infoset->CalculateStrategy(); //specify length
 
             int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //specify length
-            gs.CreateChildren();
+            gs.CreateChildren(deckk);
             
             delete []sigma;
             return TraverseMCCFRPruned(*gs.children.at(randomIndex), traverser);
@@ -189,7 +191,7 @@ void Trainer::PlayOneGame(){
         if (gs->whichState() == 1)
         {
             // sample a from chance
-            gs = gs->DoRandomAction();
+            gs = gs->DoRandomAction(deckk);
 
             //Console.WriteLine();
 
@@ -226,7 +228,7 @@ void Trainer::PlayOneGame(){
 
             int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //len regret
             delete []sigma;
-            gs->CreateChildren();
+            gs->CreateChildren(deckk);
             gs = gs->children.at(randomIndex);
             //Console.Write(gs.history[gs.history.Count - 1]);
         }
@@ -248,7 +250,7 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
         if (gs->whichState() == 1)
         {
             // sample a from chance
-            gs = gs->DoRandomAction();
+            gs = gs->DoRandomAction(deckk);
 
             if (first)
             {
@@ -288,7 +290,7 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
 
             int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret missing
             delete []sigma;
-            gs->CreateChildren();
+            gs->CreateChildren(deckk);
             gs = gs->children.at(randomIndex);
 
         }
@@ -317,7 +319,7 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
     {
         //std::cout<<"Random Action boyssss"<<std::endl;
         // sample a from chance
-        return TraverseMCCFR(*gs.DoRandomAction(), traverser, iteration);
+        return TraverseMCCFR(*gs.DoRandomAction(deckk), traverser, iteration);
     }
     else if (gs.IsPlayerTurn(traverser))
     {
@@ -326,7 +328,7 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
         float* sigma = infoset.CalculateStrategy(); //len_regret noch
         float expectedVal = 0.0f;
 
-        gs.CreateChildren();
+        gs.CreateChildren(deckk);
         std::vector<float> expectedValsChildren;
         for (int i = 0; i < gs.children.size(); ++i)
         {
@@ -352,7 +354,7 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
         int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
         delete []sigma;
         //std::cout <<"Creating those children!!!!!!!!!!!! " <<std::endl;
-        gs.CreateChildren();
+        gs.CreateChildren(deckk);
         //std::cout <<"DONE with those children!!!!!!!!!!!! " <<std::endl;
         //std::cout <<"Switching it up!!" <<std::endl;
         //std::cout<<"please god"<<std::endl;
@@ -401,7 +403,7 @@ void Trainer::EnumerateActionSpace(State& gs)
     {
         //std::cout << "Which State are we dawg: "<< gs.whichState() <<std::endl;
         //std::cout << "Which Bets have we dawg: "<< gs.bets[0] << ", "<<gs.bets[1] <<std::endl;
-        gs.CreateChildren();
+        gs.CreateChildren(deckk);
 
         for (int i = 0; i < gs.children.size(); ++i)
         {

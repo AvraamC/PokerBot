@@ -7,7 +7,7 @@
 
 #include "GlobalsAbs.hpp"
 
-const int NOF_THREADS = 12; //für OpenMP
+const int NOF_THREADS = 4; //für OpenMP
 
 //public static List<float> raises = new List<float>() { 1f, 1.5f, 2.0f}; // fraction of current pot
 

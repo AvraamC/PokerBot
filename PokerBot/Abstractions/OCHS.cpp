@@ -200,7 +200,7 @@ void OCHSTable::GenerateRiverHistograms(){
 //    {
     //for(int i=0;i<indexer_2_5.round_size[1];i+=100){
     #pragma omp parallel for schedule(dynamic)
-    for(int i=0;i<indexer_2_5.round_size[1];++i){// REAL LOOP!!!!
+    for(int i=0;i<indexer_2_5.round_size[1];i+=10){// REAL LOOP!!!!
         std::cout << omp_get_thread_num() << ": OCHSTable: Calculating River Histograms "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
         //std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
         
@@ -251,19 +251,6 @@ void OCHSTable::GenerateRiverHistograms(){
 }
 //void OCHSTable::SaveToFile(float **savearray, int rows, int cols, const char filename[]){
 void OCHSTable::SaveToFile(){
-    /*
-    std::fstream myfile;
-    myfile.open(filename,std::fstream::out);
-
-    for (int i=0; i< rows;i++) //This variable is for each row below the x
-    {
-        for (int j=0; j<cols;j++)
-        {
-            myfile << savearray[i][j] << "\t";
-        }
-        myfile<<std::endl;
-    }
-    myfile.close();*/
     if(preflopIndices != nullptr){
         std::cout << "Saving Preflop table to file" << std::endl;
         std::ofstream output(filenameOppClusters);
@@ -299,6 +286,7 @@ void OCHSTable::SaveToFile(){
         }
     }
 }
+
 
 //void OCHSTable::LoadFromFile(float **loadarray, const char filename[]){
 void OCHSTable::LoadFromFile(){
@@ -365,30 +353,5 @@ void OCHSTable::LoadFromFile(){
         }
     }
     
-    
-    
-    /*
-    std::ifstream in;
-    in.open(filename,std::fstream::in);
-
-    int i = 0, j = 0;
-    while (!in.eof()) {
-        char next = in.get();
-        if (next != '\n')
-            loadarray[i][j++] = next;
-        else {
-            j = 0;
-            i++;
-        }
-    }
-     */
-    
 }
 
-
-/*
-
-int main(int argc, char** argv){
-    OCHSTable tablo = OCHSTable();
-}
-*/

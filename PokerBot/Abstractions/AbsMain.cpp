@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <fstream>
 #include "omp.h"
-
+#include <chrono>
 
 void SaveToFile(){
     
@@ -118,34 +118,44 @@ void Train()
 {
     std::cout << "Starting Monte Carlo Counterfactual Regret Minimization (MCCFRM)..."<<std::endl;
 
-    long StrategyInterval = 1000;//Math.Max(1, 1000 / Global.NOF_THREADS); ; // bb rounds before updating player strategy (recursive through tree) 10k
-    long PruneThreshold = 20000000;// / Global.NOF_THREADS; // bb rounds after this time we stop checking all actions, 200 minutes
-    long LCFRThreshold = 20000000;// / Global.NOF_THREADS; // bb rounds when to stop discounting old regrets, no clue what it should be
-    long DiscountInterval = 100000;// / Global.NOF_THREADS; // bb rounds, discount values periodically but not every round, 10 minutes
-    long SaveToDiskInterval = 100000;// / Global.NOF_THREADS;
-    long testGamesInterval = 100000;// / Global.NOF_THREADS;
+    long StrategyInterval = std::max(1, 1000 / NOF_THREADS); // bb rounds before updating player strategy (recursive through tree) 10k
+    long PruneThreshold = 20000000/ NOF_THREADS; // bb rounds after this time we stop checking all actions, 200 minutes
+    long LCFRThreshold = 20000000/ NOF_THREADS; // bb rounds when to stop discounting old regrets, no clue what it should be
+    long DiscountInterval = 100000/ NOF_THREADS; // bb rounds, discount values periodically but not every round, 10 minutes
+    long SaveToDiskInterval = 100000/NOF_THREADS;
+    long testGamesInterval = 100000/ NOF_THREADS;
 
     long sharedLoopCounter = 0;
 
     //LoadFromFile();
     //LoadFromFile_d();
+    LoadFromFile();
+    
+    //Trainer* trainer = new Trainer(0);
+    //trainer->EnumerateActionSpace();
+    
+    #pragma omp parallel shared(sharedLoopCounter)//default(shared)
+    {
 
-    Trainer* trainer = new Trainer(0);
+    Trainer* trainer = new Trainer(omp_get_thread_num());
     //trainer->EnumerateActionSpace();
     
     std::cout<<"One step"<<std::endl;
     
-    LoadFromFile();
-
+    
+        
     //Stopwatch stopwatch = new Stopwatch();
     //stopwatch.Start();
-
-    for (int t = 0; t<100000000 ; t++) // bb rounds
+    auto t1 = std::chrono::high_resolution_clock::now();
+    #pragma omp for //private(trainer)
+    for (int t = 1; t<100000000 ; t++) // bb rounds
     {
-        if(t%1000==0)
-        std::cout<<"Currently: "<<t <<std::endl;
+        ++sharedLoopCounter;
+        //std::cout <<omp_get_thread_num() <<": I'm hitting run: "<< t << std::endl;
+        if(sharedLoopCounter%1000==0)
+        std::cout<<"Currently: "<<sharedLoopCounter <<std::endl;
 
-        if (t % testGamesInterval == 0) // implement progress bar later
+        if (t % testGamesInterval == 0 && omp_get_thread_num()==0) // implement progress bar later
         {
 
             //std::cout<<"Sample games (against self)"<<std::endl;
@@ -168,15 +178,20 @@ void Train()
 
             //Console.WriteLine("Iterations per second: {0}", 1000 * sharedLoopCounter / (stopwatch.ElapsedMilliseconds + 1));
             //Console.WriteLine();
+            auto t2 = std::chrono::high_resolution_clock::now();
+
+            auto duration = std::chrono::duration_cast<std::chrono::seconds>( t2 - t1 ).count();
+
+            std::cout << "Took total of: " << duration;
         }
         for (int traverser = 0; traverser < nofPlayers; traverser++) // traverser
         {
-            if (t % StrategyInterval == 0)
+            if (t % StrategyInterval == 0 && omp_get_thread_num()==0)
             {
                 //std::cout<<"UpdateStrategy(traverser)"<<std::endl;
                 trainer->UpdateStrategy(traverser);
             }
-            if (t > PruneThreshold)
+            if (sharedLoopCounter > PruneThreshold)
             {
                 float q = RandomGen::shared_instance().NextFloat();
                 if (q < 0.05)
@@ -204,18 +219,19 @@ void Train()
             //SaveToFile();
         }
          */
-        if (t % SaveToDiskInterval == 0) // allow only one thread to do saving
+        if (t % SaveToDiskInterval == 0 && omp_get_thread_num()==0) // allow only one thread to do saving
         {
             SaveToFile();
         }
         // discount all infosets (for all players)
-        if (t < LCFRThreshold && t % DiscountInterval == 0) // allow only one thread to do discounting
+        if (t < LCFRThreshold && t % DiscountInterval == 0 && omp_get_thread_num()==0) // allow only one thread to do discounting
         {
             float d = ((float)t / DiscountInterval) / ((float)t / DiscountInterval + 1);
             trainer->DiscountInfosets(d); //change to len_regret
         }
     }
-        
+
+    }
 }
 
 
@@ -226,7 +242,7 @@ int main(int argc, char** argv){
     #pragma omp critical
     std::cout << "Greetings from thread "<< omp_get_thread_num()<<"/"<< omp_get_num_threads()<<std::endl;
     
-    omp_set_num_threads(6);
+    omp_set_num_threads(NOF_THREADS);
     
     #pragma omp parallel
     #pragma omp critical
