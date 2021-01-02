@@ -57,7 +57,7 @@ unsigned BayesDistr::CardIndex(std::vector<int> boardCards,std::vector<int> priv
     
 }
 
-
+/*
 void BayesDistr::IndexConflicts(){
     
     //what is number of hands?
@@ -86,9 +86,9 @@ void BayesDistr::IndexConflicts(){
         }
     }
 }
+*/
 
-
-std::vector<std::vector<unsigned>> BayesDistr::IndexConflictsTest(){
+std::vector<std::vector<unsigned>> BayesDistr::IndexConflicts(){
     
     //what is number of hands?
     int num_cards = 52;
@@ -118,7 +118,95 @@ std::vector<std::vector<unsigned>> BayesDistr::IndexConflictsTest(){
     return conflics;
 }
 
-std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<int> B,std::vector<int> Private,std::vector<ACTION> history){
+std::vector<float> getProbs(std::vector<int> holeCards, std::vector<int> boardCards, std::vector<std::tuple<int,int, std::string,int>> history_array){
+    
+    std::vector<std::vector<float>> bothProbs;
+    bothProbs.push_back(std::vector<float>());
+    bothProbs.push_back(std::vector<float>());
+    std::vector<float> multipliedProbs;
+    
+    
+    float probability;
+    std::string cardString;
+    std::string history_string = "";
+    for(auto element:history_array){
+        if(std::get<1>(element)==0){
+            
+            uint8_t cardarray[2];
+            cardarray[0]=holeCards[0];
+            cardarray[1]=holeCards[1];
+            
+            
+            unsigned long long index = hand_index_last(&indexer_2, cardarray);
+            cardString = "P" + std::to_string(index);
+        }
+        else if (std::get<1>(element)==1)
+        { //load flopindices etc again for trainer and delete the OCHS and EMDTable
+            uint8_t cardarray[5];
+            cardarray[0]=holeCards[0];
+            cardarray[1]=holeCards[1];
+            
+            for(int i = 0;i<3;++i){
+                cardarray[2+i] = boardCards.at(i);
+            }
+            long index = EMDTable::flopIndices[hand_index_last(&indexer_2_3, cardarray)];
+            cardString = "F" + std::to_string(index);
+        }
+        else if (std::get<1>(element)==2)
+        {
+            uint8_t cardarray[6];
+            cardarray[0]=holeCards[0];
+            cardarray[1]=holeCards[1];
+            
+            for(int i = 0;i<4;++i){
+                cardarray[2+i] = boardCards.at(i);
+            }
+            long index = EMDTable::turnIndices[hand_index_last(&indexer_2_4, cardarray)];
+            cardString = "T" + std::to_string(index);
+        }
+        else
+        {
+            uint8_t cardarray[7];
+            cardarray[0]=holeCards[0];
+            cardarray[1]=holeCards[1];
+            
+            for(int i = 0;i<5;++i){
+                cardarray[2+i] = boardCards.at(i);
+            }
+            long index = OCHSTable::riverIndices[hand_index_last(&indexer_2_5, cardarray)];
+            cardString = "R" + std::to_string(index);
+        }
+        
+        
+        std::string infosetString = history_string + cardString;
+        std::map<std::string,Infoset*>::iterator mit = nodeMap.find(infosetString);
+        if(mit != nodeMap.end()){
+            //mit ist das infoset-> hol dir prob der nächsten action
+            Infoset* info = mit->second;
+            float* sigma = info->CalculateStrategy();
+            probability = sigma[std::get<3>(element)];
+        }
+        else{
+            probability = 0.2; //find good way or remove entirely
+        }
+        
+        bothProbs[std::get<0>(element)].push_back(probability);
+        
+        history_string += std::get<2>(element); //get action
+    }
+    
+    for(int i = 0;i<2;++i){
+        float finalProb = 1;
+        for(float singleProb : bothProbs[i]){
+            finalProb *= singleProb;
+        }
+        multipliedProbs.push_back(finalProb);
+    }
+    return multipliedProbs;
+    
+}
+
+std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array){
     
     int num_cards = 52;//change to appropriate
     int H = num_cards*(num_cards-1)/2;
@@ -129,7 +217,7 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
     
     std::vector<std::vector<float>> D(H,std::vector<float>(H,0)); //welche größe?
     
-    std::vector<std::vector<unsigned>> IC = IndexConflictsTest();
+    std::vector<std::vector<unsigned>> IC = IndexConflicts();
     
     for(int p1 = 0;p1<51;++p1){
         if(std::find(B.begin(), B.end(), p1) != B.end())
@@ -137,13 +225,16 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
         for(int p2 = p1+1;p2<52;++p2){
             if(std::find(B.begin(), B.end(), p2) != B.end())
                 continue;
-            unsigned I = CardIndex(B, Private);
+            std::vector<int> holeCards{p1,p2};
+            unsigned I = CardIndex(B, holeCards);
             IndexMap[I] = PrivateHandIndex(p1, p2);
-            float prob1 = getP1prob(history,1); //only need this and done
-            float prob2 = getP2Prob(history,2);
+            //float prob1 = getP1prob(history,1); //only need this and done
+            //float prob2 = getP2Prob(history,2);
             
-            D1[I] += prob1;
-            D2[I] += prob2;
+            std::vector<float> bothProbs = getProbs(holeCards, B, history_array);
+            
+            D1[I] += bothProbs[0];
+            D2[I] += bothProbs[1];
             
         }
     }
@@ -159,6 +250,9 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
         D1[i] /= sumD1;
         D2[i] /= sumD2;
     }
+    
+    p0Distribution = D1;
+    p1Distribution = D2;
     
     for(int i = 0;i<H;++i){
         for(int j = 0;j<H;++j){
@@ -186,4 +280,11 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
     
     return D;
     
+}
+
+
+void BayesDistr::BayesHandDistributionsLocal(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array){
+    
+    jointDistribution.clear();
+    jointDistribution = BayesHandDistributions(B, history_array);
 }

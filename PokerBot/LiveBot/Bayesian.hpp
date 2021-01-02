@@ -12,17 +12,22 @@
 #include <vector>
 #include <iostream>
 #include "GlobalsAbs.hpp"
+#include "OCHS.hpp"
+#include "EMDTable.hpp"
 
 class BayesDistr{
+public:
+    std::vector<std::vector<float>> jointDistribution;
+    std::vector<float> p0Distribution;
+    std::vector<float> p1Distribution;
 public:
     void HandDistributions();
     unsigned PrivateHandIndex(int h1, int h2);
     unsigned CardIndex(std::vector<int> boardCards,std::vector<int> privateCards);
     unsigned nChoosek( unsigned n, unsigned k );
-    void IndexConflicts();
-    std::vector<std::vector<unsigned>> IndexConflictsTest();
-    std::vector<std::vector<float>> BayesHandDistributions(std::vector<int> B,std::vector<int> Private,std::vector<ACTION> history);
-    
+    std::vector<std::vector<unsigned>> IndexConflicts();
+    std::vector<std::vector<float>> BayesHandDistributions(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array);
+    void BayesHandDistributionsLocal(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array);
 };
 
 

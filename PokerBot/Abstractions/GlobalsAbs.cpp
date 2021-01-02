@@ -60,7 +60,6 @@ int HR[32487834];
 std::map<std::string, Infoset*> nodeMap;
 std::map<ACTION,std::string> MapAction = {{ACTION::FOLD,"FOLD"},{ACTION::NONE,"NONE"},{ACTION::CALL,"CALL"},{ACTION::RAISE1,"RAISE1"},{ACTION::RAISE2,"RAISE2"},{ACTION::RAISE3,"RAISE3"},{ACTION::ALLIN,"ALLIN"}};
 
-
 //std::random_device rd;     // only used once to initialise (seed) engine
 //std::mt19937 rng(rd());    // random-number engine used (Mersenne-Twister in this case)
 //std::mt19937 rng;

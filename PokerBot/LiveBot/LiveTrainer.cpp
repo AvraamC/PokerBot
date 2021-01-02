@@ -33,6 +33,7 @@ Trainer::Trainer(int threadIndex){
 
 void Trainer::ResetGame(){
     delete rootState;
+    history_array.clear();
     rootState = new ChanceState(0);
 }
 
@@ -272,7 +273,9 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
             }
             else
             {
-                
+                //Hier kommt bayes berechnung rein!
+                bayes.BayesHandDistributionsLocal(gs->tableCards, history_array);
+                std::cout << std::endl;
             }
         }
         else if (gs->whichState() == 0)
@@ -288,6 +291,9 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                 float* sigma = infoset.CalculateStrategy(); //len_regret missing
 
                 int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret missing
+                //hier speicher sigma[randomIndex] in das dict für uns also player 0 am besten P0 für preflop etc
+                //sowas iwie <gs.playerToMove,gs.bettingRound,MapAction[possibleActions[randomIndex]],randomIndex>
+                history_array.emplace_back(gs->playerToMove,gs->bettingRound-1,MapAction[possibleActions[randomIndex]],randomIndex);
                 delete []sigma;
                 std::cout << "Play the following action: "<< MapAction[possibleActions[randomIndex]]<<std::endl;
                 //std::cin.ignore();
@@ -401,7 +407,9 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                     std::cout<< "Wrong move chavron"<<std::endl;
                 }
                 gs->CreateChildren();
+                history_array.emplace_back(gs->playerToMove,gs->bettingRound-1,MapAction[opponentAction],infosetAction);
                 gs = gs->children.at(infosetAction); //let him do the available action
+                //here find probability of the infoset action in question and add to ordereddict
             }
 
             

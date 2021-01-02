@@ -98,8 +98,8 @@ void LivePlay(){
 }
 
 int main(int argc, char** argv){
-    BayesDistr bay;
-    bay.IndexConflictsTest();
+    //BayesDistr bay;
+    //bay.IndexConflicts();
     //std::cout << (14&3) << std::endl;
     //std::cout << (14>>2) << std::endl;
     //std::cout << (3<<2 | 2) << std::endl;

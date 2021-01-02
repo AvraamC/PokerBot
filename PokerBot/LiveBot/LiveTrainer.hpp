@@ -9,14 +9,20 @@
 #define LiveTrainer_hpp
 
 #include <stdio.h>
+//#include <vector>
 #include "LiveState.hpp"
+#include "Bayesian.hpp"
 
 class Trainer{
     
 private:
     int threadIndex = 0;
-    
 public:
+    std::vector<std::tuple<int,int, std::string,int>> history_array;
+    BayesDistr bayes;
+
+public:
+    
     State* rootState;
     Trainer(int threadIndex);
     void ResetGame();
