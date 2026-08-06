@@ -17,6 +17,7 @@ class Trainer{
     
 private:
     int threadIndex = 0;
+    bool realRound = false;
 public:
     std::vector<std::tuple<int,int, std::string,int>> history_array;
     BayesDistr bayes;
@@ -40,6 +41,9 @@ public:
     void PrintStatistics(long iterations);
     void EnumerateActionSpace(State& gs);
     void EnumerateActionSpace();
-    
+    float TraverseMCCFRReal(State& gs, int traverser, int iteration);
+    void UpdateStrategyReal(State& gs, int traverser);
+    void RealTimeSolving(State& gs);
+    float UnrollLeaf(State* gs, int traverser, std::vector<int> strategies, int iteration);
 };
 #endif /* LiveTrainer_hpp */

@@ -15,7 +15,6 @@
 #include "../Abstractions/Random.hpp"
 #include "Bayesian.hpp"
 
-
 void LoadFromFile(){
   
     std::cout <<"Loading Dawg! " <<std::endl;
@@ -104,6 +103,7 @@ int main(int argc, char** argv){
     //std::cout << (14>>2) << std::endl;
     //std::cout << (3<<2 | 2) << std::endl;
     CreateIndexers();
+    
     CalculateInformationAbstraction();
     LivePlay();
 }

@@ -20,6 +20,7 @@ public:
     std::vector<std::vector<float>> jointDistribution;
     std::vector<float> p0Distribution;
     std::vector<float> p1Distribution;
+    std::vector<std::vector<unsigned>> holeTranslation;
 public:
     void HandDistributions();
     unsigned PrivateHandIndex(int h1, int h2);
@@ -28,6 +29,8 @@ public:
     std::vector<std::vector<unsigned>> IndexConflicts();
     std::vector<std::vector<float>> BayesHandDistributions(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array);
     void BayesHandDistributionsLocal(std::vector<int> B,std::vector<std::tuple<int,int, std::string,int>> history_array);
+    void GetHoleTranslations();
+    //std::vector<unsigned> CardUnindex(unsigned index, unsigned M=2);
 };
 
 

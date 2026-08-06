@@ -14,7 +14,7 @@
 class Card{
 public:
     const char RANK_TO_CHAR[14] = "23456789TJQKA";
-    const char SUIT_TO_CHAR[5] = "shdc";
+    const char SUIT_TO_CHAR[5] = "cdhs";//"shdc";
     
     char cardname[2];
     int cardindex;

@@ -7,6 +7,7 @@
 
 #include "Deck.hpp"
 #include "Random.hpp"
+#include <algorithm>
 
 Deck::Deck(int removedCards ){
     
@@ -19,6 +20,17 @@ Deck::Deck(int removedCards ){
     
 }
 
+Deck::Deck(std::vector<int> removedCards){
+    std::sort(removedCards.begin(),removedCards.end());
+    //this->removedCards = removedCards;
+    for(int i = 0;i<52;++i){
+        removeDeck.push_back(i);
+    }
+    for(int k=removedCards.size()-1;k>=0;--k){
+        removeDeck.erase(removeDeck.begin()+removedCards[k]);
+    }
+}
+
 void Deck::Shuffle(int from){
     
     for(int i = from;i<52;++i){
@@ -27,6 +39,23 @@ void Deck::Shuffle(int from){
         cards[i] = cards[n];
         cards[n] = temp;
     }
+}
+
+void Deck::ShuffleVec(){
+    
+    for(int i = 0;i<removeDeck.size();++i){
+        int n = RandomGen::shared_instance().Next(0,removeDeck.size());
+        int temp = removeDeck[i];
+        removeDeck[i] = removeDeck[n];
+        removeDeck[n] = temp;
+    }
+}
+
+int Deck::DrawVec(){
+    int cardChosen = removeDeck[0];
+    removeDeck.erase(removeDeck.begin());
+    return cardChosen;
+    
 }
 
 int* Deck::Draw_(int count){

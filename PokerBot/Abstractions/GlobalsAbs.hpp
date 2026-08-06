@@ -87,24 +87,6 @@ enum class ACTION
 };
 
 extern std::map<ACTION,std::string> MapAction;
-//
-//string enum_to_string(ACTION type) {
-//   switch(type) {
-//      case Tiger:
-//         return "Tiger";
-//      case Elephant:
-//         return "Elephant";
-//      case Bat:
-//         return "Bat";
-//      case Dog:
-//         return "Dog";
-//      case Cat:
-//         return "Cat";
-//      case Mouse:
-//         return "Mouse";
-//      default:
-//         return "Invalid animal";
-//   }
-//}
+
 
 #endif /* GlobalsAbs_hpp */

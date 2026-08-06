@@ -29,7 +29,8 @@ Card::Card(char cardString[]){
     }
     else{
         //std::cout << "Stinrg 1 "<< cardString[0] <<std::endl;
-        rank = cardString[0]-'0';;
+        rank = cardString[0]-'2';
+        //rank = cardString[0]-'0';
     }
     
     if(cardString[1] == SUIT_TO_CHAR[0]){

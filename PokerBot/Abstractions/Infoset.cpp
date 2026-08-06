@@ -45,6 +45,52 @@ float* Infoset::CalculateStrategy(){
     }
     return moveProbs; //check this and maybe delete afterwards
 };
+
+float* Infoset::CalculateBiasedStrategy(int strategy){
+    
+    if(len_regret==-1){
+        std::cout <<"error during Infoset len_regret==-1"<<std::endl;
+    }
+    
+    INFOACTION strategyBias;
+    if(strategy==1){
+        strategyBias = INFOACTION::FOLD;
+    }
+    else if (strategy==2){
+        strategyBias = INFOACTION::CALL;
+    }
+    else if (strategy==3){
+        strategyBias = INFOACTION::RAISE;
+    }
+    
+    int regrettmp[infoAll.size()];
+    int tmpind = 0;
+    for (auto elem : infoAll){
+        if(elem.first==strategyBias){
+            regrettmp[tmpind] = 5*elem.second.first;
+        }
+        else{
+            regrettmp[tmpind] = elem.second.first;
+        }
+        tmpind++;
+    }
+    
+    float sum = 0;
+    float* moveProbs = new float[infoAll.size()];
+    for (int a = 0; a < infoAll.size();++a){
+        sum += fmax(0, float(regrettmp[a]));
+        }
+    for (int a = 0; a < infoAll.size(); ++a){
+        if (sum > 0){
+            moveProbs[a] = fmax(0, float(regrettmp[a])) / sum;
+        }
+        else{
+            moveProbs[a] = 1.0f / len_regret;
+        }
+    
+    }
+    return moveProbs; //check this and maybe delete afterwards
+};
     
 float* Infoset::GetFinalStrategy(){
     

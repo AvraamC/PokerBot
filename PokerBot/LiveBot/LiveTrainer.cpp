@@ -70,6 +70,40 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
     }
 }
 
+void Trainer::UpdateStrategyReal(State& gs, int traverser){
+    Utils util;
+    
+    if (gs.BettingRound() > 1 || (gs.whichState() == 2) || !gs.IsPlayerInHand(traverser))
+    {
+        return;
+    }
+    else if (gs.whichState() == 1)
+    {
+        return; //hier is start of new betting round
+        //gs = *gs.DoRandomAction(); // oder einfach gs selbst modifizieren mit void? check hier nochmal
+        //UpdateStrategy(gs, traverser);
+    }
+    else if (gs.IsPlayerTurn(traverser))
+    {
+        Infoset* infoset = gs.GetInfosetRealTime();
+        float* sigma = infoset->CalculateStrategy(); //change 3 to len_sigma
+        int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
+        delete []sigma;
+        gs.CreateChildren();
+        gs = *gs.children.at(randomIndex);
+        
+        infoset->actionCounter[randomIndex]++;
+
+        UpdateStrategyReal(gs, traverser);
+    }
+    else{
+        gs.CreateChildren();
+        for(State* state : gs.children){
+            UpdateStrategyReal(*state, traverser);
+            }
+    }
+}
+
 void Trainer::UpdateStrategy(int traverser){
     
     ResetGame();
@@ -246,13 +280,266 @@ void Trainer::PlayOneGame(){
 };
 
 
+float Trainer::TraverseMCCFRReal(State& gs, int traverser, int iteration)
+{
+    Utils util;
+    
+    //std::cout <<gs.whichState() << std::endl;
+    if (gs.whichState() == 2)
+    {
+        //std::cout<<"On the comeup Terminal"<<std::endl;
+        return gs.GetRewardRealTime(traverser);
+    }
+    else if(gs.whichState() == 4){
+        
+        if (gs.IsPlayerTurn(traverser)){
+            
+            Infoset infoset = *gs.GetInfosetLeaf();
+            float* sigma = infoset.CalculateStrategy(); //len_regret noch
+            float expectedVal = 0.0f;
+
+            //gs.CreateChildren();
+            std::vector<float> expectedValsChildren;
+            for (int i = 0; i < 4; ++i)
+            {
+                gs.SetStrategy(i);
+                if(gs.playersDecided < gs.totalPlayers){
+                    expectedValsChildren.push_back(TraverseMCCFRReal(*gs.GetNextLeafState(), traverser, iteration));
+                }
+                else{
+                    expectedValsChildren.push_back(UnrollLeaf(gs.GetSavedState(), traverser, gs.GetStrategies(),  iteration));
+                }
+                expectedVal += sigma[i] * expectedValsChildren.back();
+            }
+            for (int i = 0; i < 4; ++i)
+            {
+                infoset.regret[i] += int(expectedValsChildren.at(i) - expectedVal);
+                infoset.regret[i] = std::max(regretFloor, infoset.regret[i]);
+            }
+            //std::cout<<"On the comeup"<<std::endl;
+            delete []sigma;
+            return expectedVal;
+        }
+        else{
+            Infoset infoset = *gs.GetInfosetLeaf();
+            float* sigma = infoset.CalculateStrategy(); //len_regret
+
+            int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+            delete []sigma;
+            
+            //std::cout << gs.HaveAllDecided() <<std::endl;
+            gs.SetStrategy(randomIndex);
+            if(!gs.HaveAllDecided())
+                return TraverseMCCFRReal(*gs.GetNextLeafState(), traverser, iteration);
+            else
+                return UnrollLeaf(gs.GetSavedState(), traverser, gs.GetStrategies(), iteration);
+        }
+        
+    }
+    else if (!gs.IsPlayerInHand(traverser)) // we cant get the reward because this function is not implemented
+    {
+        //std::cout<<"Return Bets"<<std::endl;
+        return -gs.bets[traverser]; // correct?
+    }
+    
+    else if (gs.whichState() == 1)
+    {
+        //std::cout<<"Random Action boyssss"<<std::endl;
+        // sample a from chance
+        //infoset with 4 actions with special name right (a1,a2,a3,...,an,unabstracted card+unroll) like that
+        //let it choose action and progress accordingly (need function for that!)
+        //return LeafUnroll(gs,)
+        //who is playing next?? the traverser is the guy to update right
+        
+        
+        
+        //return UnrollLeaf(State& gs, int traverser, int traverserstrategy , int oppstrategy, int iteration) gs is the chancenode here
+        //std::cout << gs.IsPlayerTurn(traverser) << std::endl;
+        /*
+        if (gs.IsPlayerTurn(traverser)){
+            Infoset infoset = *gs.GetInfosetLeaf();
+            float* sigma = infoset.CalculateStrategy(); //len_regret noch
+            float expectedVal = 0.0f;
+
+            std::vector<float> expectedValsChildren;
+            for (int i = 0; i < 4; ++i)
+            {
+                expectedValsChildren.push_back(TraverseMCCFRReal(*gs.children.at(i), traverser, iteration));
+                expectedVal += sigma[i] * expectedValsChildren.back();
+            }
+            for (int i = 0; i < gs.children.size(); ++i)
+            {
+                infoset.regret[i] += int(expectedValsChildren.at(i) - expectedVal);
+                infoset.regret[i] = std::max(regretFloor, infoset.regret[i]);
+            }
+            //std::cout<<"On the comeup"<<std::endl;
+            delete []sigma;
+            return expectedVal;
+        }
+        else
+        {
+            Infoset infoset = *gs.GetInfosetLeaf();
+            float* sigma = infoset.CalculateStrategy(); //len_regret
+
+            int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+            delete []sigma;
+            //std::cout <<"Creating those children!!!!!!!!!!!! " <<std::endl;
+            gs.CreateChildren();
+            //std::cout <<"DONE with those children!!!!!!!!!!!! " <<std::endl;
+            //std::cout <<"Switching it up!!" <<std::endl;
+            //std::cout<<"please god"<<std::endl;
+            //std::cout<<"Still traversing yo"<<std::endl;
+            return TraverseMCCFRReal(*gs.children.at(randomIndex), traverser, iteration);
+        }
+        */
+        return TraverseMCCFRReal(*gs.DoRandomAction(), traverser, iteration); //here comes the choice to play the rest
+    }
+    else if (gs.IsPlayerTurn(traverser))
+    {
+        //Infoset of player i that corresponds to h
+        Infoset infoset = *gs.GetInfosetRealTime();
+        float* sigma = infoset.CalculateStrategy(); //len_regret noch
+        float expectedVal = 0.0f;
+
+        gs.CreateChildren();
+        std::vector<float> expectedValsChildren;
+        for (int i = 0; i < gs.children.size(); ++i)
+        {
+            //std::cout <<(*gs.children.at(i)).whichState() << std::endl;
+            if((*gs.children.at(i)).whichState()==1){
+                expectedValsChildren.push_back(TraverseMCCFRReal(*gs.GetLeafState(gs.children.at(i)), traverser, iteration));
+            }
+            else{
+            expectedValsChildren.push_back(TraverseMCCFRReal(*gs.children.at(i), traverser, iteration));
+            }
+            expectedVal += sigma[i] * expectedValsChildren.back();
+        }
+        for (int i = 0; i < gs.children.size(); ++i)
+        {
+            infoset.regret[i] += int(expectedValsChildren.at(i) - expectedVal);
+            infoset.regret[i] = std::max(regretFloor, infoset.regret[i]);
+        }
+        //std::cout<<"On the comeup"<<std::endl;
+        delete []sigma;
+        return expectedVal;
+    }
+    else
+    {
+        //std::cout<<"Gotta traverse soon"<<std::endl;
+        //std::cout <<"Getting this Infoset!!!!!!!!!!!! " <<std::endl;
+        Infoset infoset = *gs.GetInfosetRealTime();
+        float* sigma = infoset.CalculateStrategy(); //len_regret
+
+        int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+        delete []sigma;
+        //std::cout <<"Creating those children!!!!!!!!!!!! " <<std::endl;
+        gs.CreateChildren();
+        //std::cout <<"DONE with those children!!!!!!!!!!!! " <<std::endl;
+        //std::cout <<"Switching it up!!" <<std::endl;
+        //std::cout<<"please god"<<std::endl;
+        //std::cout<<"Still traversing yo"<<std::endl;
+        if((*gs.children.at(randomIndex)).whichState()==1){
+            return TraverseMCCFRReal(*gs.GetLeafState(gs.children.at(randomIndex)), traverser, iteration);
+        }
+        else {
+        return TraverseMCCFRReal(*gs.children.at(randomIndex), traverser, iteration);
+        }
+    }
+}
+
+float Trainer::UnrollLeaf(State* gs, int traverser, std::vector<int> strategies, int iteration)
+{
+    Utils util;
+    
+    if (gs->whichState() == 2)
+    {
+        //std::cout<<"On the comeup Terminal"<<std::endl;
+        return gs->GetRewardRealTime(traverser);
+    }
+    else if (!gs->IsPlayerInHand(traverser)) // we cant get the reward because this function is not implemented
+    {
+        //std::cout<<"Return Bets"<<std::endl;
+        return -gs->bets[traverser]; // correct?
+    }
+    else if (gs->whichState() == 1)
+    {
+        //std::cout<<"Random Action boyssss"<<std::endl;
+        // sample a from chance
+        //infoset with 4 actions with special name right (a1,a2,a3,...,an,unabstracted card+unroll) like that
+        //let it choose action and progress accordingly (need function for that!)
+        //return LeafUnroll(gs,)
+        //who is playing next??
+        //TraverseMCCFR(*gs.DoRandomAction(), traverser, iteration); //here comes the choice to play the rest
+        return UnrollLeaf(gs->DoRandomActionRealTime(), traverser, strategies, iteration);
+    }
+    else if (gs->IsPlayerTurn(traverser))
+    {
+        float expectedVal = 0.0f;
+        
+        Infoset infoset = *gs->GetInfoset();
+        float* sigma = infoset.CalculateBiasedStrategy(strategies[traverser]); //len_regret
+
+        int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+        delete []sigma;
+        gs->CreateChildren();
+
+        expectedVal = UnrollLeaf(gs->children.at(randomIndex), traverser, strategies, iteration);
+        
+        //delete *gs;
+        
+        return expectedVal;
+        
+        
+    }
+    else
+    {
+        Infoset infoset = *gs->GetInfoset();
+        float* sigma = infoset.CalculateBiasedStrategy(strategies[gs->playerToMove]); //len_regret
+
+        int randomIndex = util.SampleDistribution(sigma,infoset.len_regret); //len_regret
+        delete []sigma;
+        gs->CreateChildren();
+        return UnrollLeaf(gs->children.at(randomIndex), traverser, strategies, iteration);
+    }
+}
+
+void Trainer::RealTimeSolving(State& rootState){
+    
+    Utils util;
+    //hier am besten state kopieren und karten tauschen
+    //chancestate should spawn me playstates that are solved then
+    //real play continues as usual eg master plays the game and all other workers compute in the background: can also be low efficiency core as master because it only inference
+    int oppHand = 0;
+    for(int i = 0;i<10000;++i){
+        if(rootState.mainPlayer == 0){
+            oppHand = util.SampleDistribution(bayes.p1Distribution);
+        }
+        else{
+            oppHand = util.SampleDistribution(bayes.p0Distribution);
+        }
+        std::vector<unsigned> oppHoles = bayes.holeTranslation[oppHand];
+        //here get cards from index back
+        std::vector<int> tempoChange{oppHoles.begin(),oppHoles.end()};
+        for(int p=0;p<nofPlayers;++p){
+            State* gs = rootState.clone(); //here maybe need reference so State* rootstate???
+            gs->playerCards.push_back(tempoChange); //change player cards to unsigned or smallest datatype possible
+            TraverseMCCFRReal(*gs, p, 0);
+            
+        }
+        //TraverseMCCFRReal(*gs, gs->playerToMove, 0); //is this right??? //NEED TO TAKE CARE SO BOARD CARDS DO NOT CONTAIN OPP CARDS!!!!!! OG!!! Who is the traverser here??
+    }
+}
+
 float Trainer::PlayOneGame_d(int mainPlayer, bool display){
     
     //std::cout << "Main Player is: "<<mainPlayer<<std::endl;
+    bayes.GetHoleTranslations();
     Utils util;
+    
     
     ResetGame();
     State* gs = rootState;
+    rootState->mainPlayer = mainPlayer;
     bool first = true;
     
     while (!(gs->whichState() == 2))
@@ -271,22 +558,35 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                 
                 first = false;
             }
-            else
+            else if(gs->GetNumberOfAllInPlayers()<2)
             {
+                //std::cout << gs->GetNumberOfAllInPlayers() << std::endl;
                 //Hier kommt bayes berechnung rein!
                 bayes.BayesHandDistributionsLocal(gs->tableCards, history_array);
+                gs->mainPlayer = mainPlayer; // Only tempFix!!
+                RealTimeSolving(*gs);//can immediately start working or not??
+                realRound = true;
                 std::cout << std::endl;
+            }
+            else{
+                
             }
         }
         else if (gs->whichState() == 0)
         {
-            
+            std::cout << "Stacks are: " << gs->stacks[0]<< "," << gs->stacks[1] << std::endl;
+            std::cout << "Bets are: " << gs->bets[0]<< "," << gs->bets[1] << std::endl;
             std::cout << "Turn of Player : "<< gs->playerToMove << std::endl;
 
             Infoset infoset;
             if (mainPlayer == gs->playerToMove)
             {
-                infoset = *gs->GetInfoset();
+                if(realRound){
+                    infoset = *gs->GetInfosetRealTime();
+                }
+                else{
+                    infoset = *gs->GetInfoset();
+                }
                 std::vector<ACTION> possibleActions = gs->GetValidActions();
                 float* sigma = infoset.CalculateStrategy(); //len_regret missing
 
@@ -360,10 +660,14 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                         upper = *it;
                     }
                     
-                    if(lower == -1 && upper != -1)
+                    if(lower == -1 && upper != -1){
                         opponentAction = ACTION::RAISE1;
-                    else if (lower != -1 && upper == -1)
+                        std::cout << "Translated to: "<< raiseAmounts[0]<<std::endl;
+                    }
+                    else if (lower != -1 && upper == -1){
                         opponentAction = ACTION::RAISE3;
+                        std::cout << "Translated to: "<< raiseAmounts[2]<<std::endl;
+                    }
                     else{
                         int translatedVal = random_pseudo(lower,upper,raise);
                         ptrdiff_t pos = find(raiseAmounts.begin(), raiseAmounts.end(), translatedVal) - raiseAmounts.begin();

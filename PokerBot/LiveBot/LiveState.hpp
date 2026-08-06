@@ -43,10 +43,14 @@ public:
 
     std::vector<ACTION> lastActions{ACTION::NONE,ACTION::NONE};
     
+    int playersDecided;
+    int totalPlayers;
+    State* passThrough;
+    std::vector<int> contStrategies;
     
 public:
     //(const OCHSTable &ochstable,const EMDTable &emdtable);
-    int GetNextPlayer();
+    virtual int GetNextPlayer();
     int GetNextPlayer(int lastToMoveTemp);
     int GetLastPlayer(int playerThatRaised);
     int GetNumberOfPlayersThatNeedToAct();
@@ -55,15 +59,30 @@ public:
     virtual void CreateChildren();
     virtual bool IsPlayerInHand(int traverser);
     virtual Infoset* GetInfoset();
+    virtual Infoset* GetInfosetLeaf();
     virtual Infoset* GetInfosetSecondary();
     virtual bool IsPlayerTurn(int traverser);
     int BettingRound();
     virtual State* DoRandomAction();
     virtual float GetReward(int traverser);
+    virtual float GetRewardRealTime(int traverser);
     virtual ~State();
     virtual int whichState()=0;
     virtual std::vector<ACTION> GetValidActions();
+    virtual Infoset* GetInfosetRealTime();
+    virtual State* clone() const = 0; //in order to copy
+    virtual State* GetLeafState(State* gs);
+    virtual State* GetNextLeafState();
+    virtual void SetStrategy(int k);
+    
+    virtual State* GetSavedState(){return nullptr;};
+    virtual std::vector<int> GetStrategies(){return std::vector<int>{};};
+    virtual bool HaveAllDecided(){return 0;};
+    
+    virtual void CreateChildrenRealTime(){};
+    virtual State* DoRandomActionRealTime(){return nullptr;};
 };
+
 
 class TerminalState : public State {
 private:
@@ -74,9 +93,12 @@ public:
                  std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                   bool* isPlayerIn);
     float GetReward(int player) override;
+    float GetRewardRealTime(int player) override;
     void CreateRewards();
+    void CreateRewardsRealTime();
     int whichState() override; //return 1,2,3
-    std::vector<ACTION> GetValidActions();
+    std::vector<ACTION> GetValidActions() override;
+    State* clone() const override {return new TerminalState(*this);}
 };
     
     
@@ -90,12 +112,30 @@ public:
 
     void CreateChildren() override;
     int GetValidActionsCount();
-    std::vector<ACTION> GetValidActions();// = new std::vector<ACTION>;
+    std::vector<ACTION> GetValidActions() override;// = new std::vector<ACTION>;
     bool IsPlayerTurn(int player) override;
     bool IsPlayerInHand(int player) override;
     Infoset* GetInfoset() override;
+    Infoset* GetInfosetRealTime() override;
     Infoset* GetInfosetSecondary() override;
     int whichState() override;
+    State* clone() const override {
+        State* cloneState = new PlayState(*this);
+        int* deepStacks = new int[nofPlayers];
+        std::memcpy(deepStacks, stacks, sizeof(int)*nofPlayers);
+        cloneState->stacks = deepStacks;
+        int* deepBets = new int[nofPlayers];
+        std::memcpy(deepBets, bets, sizeof(int)*nofPlayers);
+        cloneState->bets = deepBets;
+        int* deepRewards = new int[nofPlayers];
+        std::memcpy(deepRewards, rewards, sizeof(int)*nofPlayers);
+        cloneState->rewards = deepRewards;
+        bool* deepPlayerIn = new bool[nofPlayers];
+        std::memcpy(deepPlayerIn, isPlayerIn, sizeof(bool)*nofPlayers);
+        cloneState->isPlayerIn = deepPlayerIn;
+        return cloneState;
+    }
+    State* GetLeafState(State* gs) override;
 };
     
     
@@ -107,10 +147,36 @@ public:
                 std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,
                 bool* isPlayerIn);
     void CreateChildren() override;
+    void CreateChildrenRealTime() override;
     State* DoRandomAction() override;
+    State* DoRandomActionRealTime() override;
     std::vector<PlayState*> GetFirstActionStates();// = new std::vector<PlayState>;
     bool IsPlayerInHand(int player) override;
     int whichState() override;
-    std::vector<ACTION> GetValidActions();
+    std::vector<ACTION> GetValidActions() override;
+    State* clone() const override {return new ChanceState(*this);}
 };
+
+
+class LeafState : public State {
+public:
+    State* passThrough;
+    int playersDecided = 0;
+    int totalPlayers;
+    std::vector<int> contStrategies;
+public:
+    LeafState(State* gs, int allPlayers);
+    LeafState(State* gs, int playersThatMoved, int allPlayers, int playersTurn, std::vector<int> contStrategies);
+    int whichState() override; //return 1,2,3
+    State* clone() const override {return new LeafState(*this);}
+    State* GetNextLeafState() override;
+    int GetNextPlayer() override;
+    void SetStrategy(int k) override;
+    Infoset* GetInfosetLeaf() override;
+    State* GetSavedState() override;
+    std::vector<int> GetStrategies() override;
+    bool HaveAllDecided() override;
+    bool IsPlayerTurn(int traverser) override;
+};
+
 #endif /* LiveState_hpp */

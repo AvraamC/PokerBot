@@ -57,6 +57,44 @@ unsigned BayesDistr::CardIndex(std::vector<int> boardCards,std::vector<int> priv
     
 }
 
+void BayesDistr::GetHoleTranslations(){
+    
+    holeTranslation.resize(1326, std::vector<unsigned>(2));
+    
+    unsigned index;
+    for(uint8_t p1 =0;p1<51;++p1){
+        for(uint8_t p2 = p1+1;p2<52;++p2){
+            
+            index = PrivateHandIndex(p1, p2);
+            std::vector<unsigned> tempVec{p1,p2};
+            holeTranslation[index] = tempVec;
+        }
+    }
+}
+
+/*
+std::vector<unsigned> BayesDistr::CardUnindex(unsigned index, unsigned M){
+    
+    unsigned newCurrent = 0;
+    unsigned bestCurrent = 0;
+    for(int i = M; i<52; ++i){
+        newCurrent = nChoosek(i, M);
+        if(newCurrent > index)
+            break;
+        bestCurrent = newCurrent;
+    }
+    
+    if(M==1){
+        std::vector<unsigned> cardVec{bestCurrent};
+        return cardVec;
+    }
+    
+    std::vector<unsigned> cardVec = CardUnindex(index-nChoosek(bestCurrent, M), M-1);
+    cardVec.push_back(bestCurrent);
+    
+    return cardVec;
+}
+*/
 /*
 void BayesDistr::IndexConflicts(){
     
@@ -187,7 +225,7 @@ std::vector<float> getProbs(std::vector<int> holeCards, std::vector<int> boardCa
             probability = sigma[std::get<3>(element)];
         }
         else{
-            probability = 0.2; //find good way or remove entirely
+            probability = 0.2; //find good way or remove entirely meta
         }
         
         bothProbs[std::get<0>(element)].push_back(probability);
@@ -213,6 +251,10 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
     
     std::vector<float> D1(H,0);
     std::vector<float> D2(H,0);
+    
+    std::vector<float> D1h(H,0);
+    std::vector<float> D2h(H,0);
+    
     std::vector<int> IndexMap(H,0); //passt des??
     
     std::vector<std::vector<float>> D(H,std::vector<float>(H,0)); //welche größe?
@@ -227,7 +269,8 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
                 continue;
             std::vector<int> holeCards{p1,p2};
             unsigned I = CardIndex(B, holeCards);
-            IndexMap[I] = PrivateHandIndex(p1, p2);
+            unsigned pI = PrivateHandIndex(p1, p2);
+            IndexMap[I] = pI;
             //float prob1 = getP1prob(history,1); //only need this and done
             //float prob2 = getP2Prob(history,2);
             
@@ -235,6 +278,9 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
             
             D1[I] += bothProbs[0];
             D2[I] += bothProbs[1];
+            
+            D1h[pI] += bothProbs[0];
+            D2h[pI] += bothProbs[1];
             
         }
     }
@@ -249,10 +295,13 @@ std::vector<std::vector<float>> BayesDistr::BayesHandDistributions(std::vector<i
     for(int i = 0;i<H;++i){
         D1[i] /= sumD1;
         D2[i] /= sumD2;
+        
+        D1h[i] /= sumD1;
+        D2h[i] /= sumD2;
     }
     
-    p0Distribution = D1;
-    p1Distribution = D2;
+    p0Distribution = D1h;
+    p1Distribution = D2h;
     
     for(int i = 0;i<H;++i){
         for(int j = 0;j<H;++j){

@@ -116,7 +116,13 @@ bool State::IsPlayerInHand(int traverser){return 0;}
 
 Infoset* State::GetInfoset(){return nullptr;}
 
+Infoset* State::GetInfosetRealTime(){return nullptr;}
+
+Infoset* State::GetInfosetLeaf(){return nullptr;}
+
 Infoset* State::GetInfosetSecondary(){return nullptr;}
+
+void State::SetStrategy(int k){};
 
 bool State::IsPlayerTurn(int traverser){return 0;}
 
@@ -127,9 +133,12 @@ int State::BettingRound(){
 
 State* State::DoRandomAction(){return nullptr;}
 
+State* State::GetLeafState(State* gs){return nullptr;}
+
 float State::GetReward(int traverser){return 0;}
+float State::GetRewardRealTime(int traverser){return 0;}
 
-
+State* State::GetNextLeafState(){return nullptr;}
 
 TerminalState::TerminalState(int* stacks, int* bets, std::vector<ACTION> history, std::vector<std::vector<int>> playerCards, std::vector<int> tableCards, std::vector<ACTION> lastActions,bool* isPlayerIn)
 {
@@ -159,6 +168,25 @@ float TerminalState::GetReward(int player)
 {
     if (!rewardGenerated)
         CreateRewards();
+    //std::cout<<"Rewards created!"<<std::endl;
+    int tmpsum = 0;
+    for(int k=0;k<nofPlayers;++k)
+        tmpsum+=rewards[k];
+    if (tmpsum != 0){
+        std::cout<<"Fix unlimited Calling!!"<<std::endl;
+        std::cout<<"Wrong reward calculation"<<std::endl;
+        std::cout << "Stacks: "<<this->stacks[0]<<","<<this->stacks[1]<<std::endl;
+        std::cout << "Bets: "<<this->bets[0]<<","<<this->bets[1]<<std::endl;
+        std::cout << "Rewards: "<<this->rewards[0]<<","<<this->rewards[1]<<std::endl;
+    } //Reopen this!!!
+    return rewards[player];
+}
+
+float TerminalState::GetRewardRealTime(int player)
+{
+    
+    if (!rewardGenerated)
+        CreateRewardsRealTime();
     //std::cout<<"Rewards created!"<<std::endl;
     int tmpsum = 0;
     for(int k=0;k<nofPlayers;++k)
@@ -257,14 +285,89 @@ void TerminalState::CreateRewards()
         
         for (int i = 0; i < indicesWithBestHands.size(); ++i)
         {
-            std::cout <<"Player that won: "<< i <<std::endl;
+            std::cout <<"Player that won: "<< indicesWithBestHands.at(i) <<std::endl;
             rewards[indicesWithBestHands.at(i)] += betssum / indicesWithBestHands.size();
         }
     }
     rewardGenerated = true;
 }
 
+void TerminalState::CreateRewardsRealTime()
+{
+    rewards[0]=0;
+    rewards[1]=0;
+    int betssum = 0;
+    for (int i = 0; i < nofPlayers; ++i)
+    {
+        rewards[i] -= bets[i]; // the bet amounts are considered lost
+        betssum+=bets[i];
+    }
+    playersInHand = 0;
+    for(int l=0;l<nofPlayers;++l){
+        if(isPlayerIn[l])
+            playersInHand+=1;
+    }
 
+
+    if (playersInHand == 1)
+    {
+        for (int i = 0; i < nofPlayers; ++i)
+        {
+            if (isPlayerIn[i])
+            {
+                rewards[i] += betssum;
+            }
+        }
+    }
+    else
+    {
+        std::vector<int> handValues(nofPlayers);
+        //int* allcards;
+        int total_cardnum = 2+tableCards.size();
+        //std::cout <<"history_len is "<<this->history.size()<<std::endl;
+        //std::cout <<"history is "<<this->history[0]<<std::endl;
+        int allcards[total_cardnum]; //=new int[total_cardnum];
+        for (int i = 0; i < nofPlayers; ++i)
+        {
+            //std::cout<<"is player in?"<<isPlayerIn[i]<<std::endl;
+            if (isPlayerIn[i])
+            {
+                //ulong cardsBitmask = playerCards[i].Item1 + playerCards[i].Item2;
+                allcards[0] = playerCards[i][0];
+                allcards[1] = playerCards[i][1];
+                for (int k = 0; k < tableCards.size(); ++k)
+                {
+                    allcards[k+2] = tableCards.at(k);
+                }
+                //handValues.Add(Global.handEvaluator.Evaluate(cardsBitmask));
+                handValues.at(i) = Evaluator::shared_instance().Lookuphand(allcards);
+                //handValues.push_back(Evaluator::shared_instance().Lookuphand(allcards));
+            }
+        }
+        // temphandval contains values of each players hand who is in
+        std::vector<int> indicesWithBestHands;
+        int maxVal = *max_element(handValues.begin(), handValues.end());//handValues.Max();
+
+        std::vector<int>::iterator it = std::find(handValues.begin(), handValues.end(), maxVal);
+        auto maxIndex = std::distance(handValues.begin(), it);//.IndexOf(maxVal);
+        //while (maxIndex != -1)
+        while (maxIndex < handValues.size())
+        {
+            indicesWithBestHands.push_back(maxIndex);
+            handValues.at(maxIndex) = -1;
+            //maxIndex = handValues.IndexOf(maxVal);
+            std::vector<int>::iterator it = std::find(handValues.begin(), handValues.end(), maxVal);
+            maxIndex = std::distance(handValues.begin(), it);
+        }
+        
+        for (int i = 0; i < indicesWithBestHands.size(); ++i)
+        {
+            //std::cout <<"Player that won: "<< i <<std::endl;
+            rewards[indicesWithBestHands.at(i)] += betssum / indicesWithBestHands.size();
+        }
+    }
+    rewardGenerated = true;
+}
 
 
 
@@ -459,7 +562,245 @@ void ChanceState::CreateChildren(){
     }
     
 }
+/*
+void ChanceState::CreateChildrenRealTime(){
+    
+    if(children.size() != 0)
+        return;
+    
+    int lastToMoveTemp = -1;
+    int minRaiseTemp = BB;
+    int newBettingRound = bettingRound + 1;
 
+    if(bettingRound == 0){
+        
+        for(int i = 2 % nofPlayers;;i = (i+1)%nofPlayers){
+            
+            if(isPlayerIn[i] && (lastActions[i] != ACTION::ALLIN))
+                lastToMoveTemp = i;
+            
+            if(i==1)
+                break;
+            
+        }
+    }
+    else if (bettingRound > 0){
+        
+        for(int i = 0;i<nofPlayers;++i){
+            
+            if(isPlayerIn[i] && (stacks[i] != 0))
+                lastToMoveTemp = i;
+            
+        }
+        //playerToMove = (mainPlayer + 1)%2; //NEW
+        //lastToMoveTemp = mainPlayer; //NEW
+        lastToMoveTemp = playerToMove;//NEW
+        playerToMove = (playerToMove + 1)%2; //NEW
+         
+    }
+    
+    std::vector<std::vector<int>> playerCardsNew(playerCards);
+    std::vector<int> tableCardsNew(tableCards);
+    
+    switch (bettingRound) {
+        case 0: {
+            Deck::shared_instance().Shuffle();
+            
+            char card1char[2];
+            char card2char[2];
+            std::cout << "Insert card1: "<<std::endl;
+            std::cin >> card1char;
+            Card card1class(card1char);
+            int card1 = card1class.cardindex;
+            std::cout << "Insert card2: "<<std::endl;
+            std::cin >> card2char;
+            Card card2class(card2char);
+            int card2 = card2class.cardindex;
+            std::vector<int> tmp{card1,card2};
+            playerCardsNew.push_back(tmp);
+        }break;
+            
+        case 1: {
+            
+            char fcard1char[2];
+            char fcard2char[2];
+            char fcard3char[2];
+            std::cout << "Insert Flop card 1: "<<std::endl;
+            std::cin.clear();
+            std::cin >> fcard1char;
+            //std::getline(std::cin,fcard1char);
+            Card fcard1class(fcard1char);
+            int fcard1 = fcard1class.cardindex;
+            std::cout << "Insert Flop card 2: "<<std::endl;
+            std::cin.clear();
+            std::cin >> fcard2char;
+            Card fcard2class(fcard2char);
+            int fcard2 = fcard2class.cardindex;
+            std::cout << "Insert Flop card 3: "<<std::endl;
+            std::cin.clear();
+            std::cin >> fcard3char;
+            Card fcard3class(fcard3char);
+            int fcard3 = fcard3class.cardindex;
+            tableCardsNew.push_back(fcard1);
+            tableCardsNew.push_back(fcard2);
+            tableCardsNew.push_back(fcard3);
+        }break;
+            
+        case 2: {
+            //int tcard1;
+            char tcard1char[2];
+            std::cout << "Insert Turn card: "<<std::endl;
+            std::cin.clear();
+            std::cin >> tcard1char;
+            Card tcard1class(tcard1char);
+            //int fcard2 = tcard1class.cardindex;
+            tableCardsNew.push_back(tcard1class.cardindex);
+        }break;
+            
+        case 3: {
+            //int rcard1;
+            char rcard1char[2];
+            std::cout << "Insert River card: "<<std::endl;
+            std::cin.clear();
+            std::cin >> rcard1char;
+            Card rcard1class(rcard1char);
+            tableCardsNew.push_back(rcard1class.cardindex);
+        }break;
+    }
+    
+    if((GetNumberOfPlayersThatNeedToAct() >= 2) && (bettingRound < 4)){
+        
+        //std::cout << "Chance into new Playstate "<< bets[0] <<", " << bets[1] <<std::endl;
+        children.push_back(new PlayState(newBettingRound, playerToMove, lastToMoveTemp, minRaiseTemp, playersInHand, stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn, true));
+    }
+    else{
+        
+        if(GetNumberOfPlayersThatNeedToAct() == 1){
+            
+            std::cout << "We just dealt new cards but only 1 player has any actions left" << std::endl;
+            return;
+        }
+        if(bettingRound<3 && (GetNumberOfAllInPlayers()>=2)){
+            
+            children.push_back(new ChanceState(newBettingRound, GetNumberOfAllInPlayers(), stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn));
+            
+        }
+        else{
+            //std::cout << "Terminal from Chance" << std::endl;
+            children.push_back(new TerminalState(stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn));
+        }
+        
+    }
+    
+}
+*/
+
+void ChanceState::CreateChildrenRealTime(){
+    
+    
+    
+    if(children.size() != 0)
+        children.clear(); //topanga
+    
+    int lastToMoveTemp = -1;
+    int minRaiseTemp = BB;
+    int newBettingRound = bettingRound + 1;
+    int playerToMoveReset = playerToMove;
+
+    if(bettingRound == 0){
+        
+        for(int i = 2 % nofPlayers;;i = (i+1)%nofPlayers){
+            
+            if(isPlayerIn[i] && (lastActions[i] != ACTION::ALLIN))
+                lastToMoveTemp = i;
+            
+            if(i==1)
+                break;
+            
+        }
+    }
+    else if (bettingRound > 0){
+        
+        for(int i = 0;i<nofPlayers;++i){
+            
+            if(isPlayerIn[i] && (stacks[i] != 0))
+                lastToMoveTemp = i;
+            
+        }
+        lastToMoveTemp = playerToMove;//NEW
+        //playerToMove = (playerToMove + 1)%2; //NEW
+        playerToMoveReset = (playerToMove + 1)%2;
+    }
+    
+    std::vector<std::vector<int>> playerCardsNew(playerCards);
+    std::vector<int> tableCardsNew(tableCards);
+    
+    std::vector<int> allCardVec;
+    for(int l = 0; l<nofPlayers;++l){
+        allCardVec.push_back(playerCardsNew[l][0]);
+        allCardVec.push_back(playerCardsNew[l][1]);
+    }
+    for(int l = 0; l<tableCardsNew.size();++l){
+        allCardVec.push_back(tableCardsNew[l]);
+    }
+    Deck newDeck(allCardVec);
+    
+    switch (bettingRound) {
+        case 0: {
+            //Deck::shared_instance().Shuffle();
+            for(int i = 0;i<nofPlayers;++i){
+                std::vector<int> tmp{Deck::shared_instance().Draw(i*2),Deck::shared_instance().Draw(i*2+1)};
+                playerCardsNew.push_back(tmp);
+                //playerCardsNew.push_back(Deck::shared_instance().Draw(i*2+1));
+                
+            }
+        }break;
+            
+        case 1: {
+            
+            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 0));
+            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 1));
+            tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 2));
+        }break;
+            
+        case 2: {
+            //Deck::shared_instance().Shuffle(nofPlayers*2+3);
+            newDeck.ShuffleVec();
+            tableCardsNew.push_back(newDeck.DrawVec());
+        }break;
+        case 3: {
+            //Deck::shared_instance().Shuffle(nofPlayers*2+4);
+            //tableCardsNew.push_back(Deck::shared_instance().Draw(nofPlayers*2 + 4));
+            newDeck.ShuffleVec();
+            tableCardsNew.push_back(newDeck.DrawVec());
+        }break;
+    }
+    
+    if((GetNumberOfPlayersThatNeedToAct() >= 2) && (bettingRound < 4)){
+        
+        //std::cout << "Chance into new Playstate "<< bets[0] <<", " << bets[1] <<std::endl;
+        children.push_back(new PlayState(newBettingRound, playerToMoveReset, lastToMoveTemp, minRaiseTemp, playersInHand, stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn, true));
+    }
+    else{
+        
+        if(GetNumberOfPlayersThatNeedToAct() == 1){
+            
+            std::cout << "We just dealt new cards but only 1 player has any actions left" << std::endl;
+            return;
+        }
+        if(bettingRound<3 && (GetNumberOfAllInPlayers()>=2)){
+            
+            children.push_back(new ChanceState(newBettingRound, GetNumberOfAllInPlayers(), stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn));
+            
+        }
+        else{
+            //std::cout << "Terminal from Chance" << std::endl;
+            children.push_back(new TerminalState(stacks, bets, history, playerCardsNew, tableCardsNew, lastActions, isPlayerIn));
+        }
+        
+    }
+    
+}
 
 State* ChanceState::DoRandomAction(){
     
@@ -468,7 +809,12 @@ State* ChanceState::DoRandomAction(){
     
 }
 
-
+State* ChanceState::DoRandomActionRealTime(){
+    
+    CreateChildrenRealTime();
+    return children.at(0);
+    
+}
 std::vector<PlayState*> ChanceState::GetFirstActionStates(){
     
     std::vector<PlayState*> gameStates ;
@@ -535,7 +881,155 @@ bool ChanceState::IsPlayerInHand(int player){
     
 }
 
+LeafState::LeafState(State* gs, int allPlayers){
+    passThrough = gs;
+    playersDecided = 0;
+    totalPlayers = allPlayers;
+    playerToMove = 0;
+    contStrategies.resize(nofPlayers);
+    
+    this->playerCards = gs->playerCards;
+    this->tableCards = gs->tableCards;
+    this->lastActions = gs->lastActions;
+    this->isPlayerIn[0] = gs->isPlayerIn[0];
+    this->isPlayerIn[1] = gs->isPlayerIn[1];
+    this->bets[0] = gs->bets[0];
+    this->bets[1] = gs->bets[1];
+    this->stacks[0] = gs->stacks[0];
+    this->stacks[1] = gs->stacks[1];
+    this->history = gs->history;
+    this->playersInHand = gs->playersInHand;
+    this->bettingRound = gs->bettingRound;
+}
 
+
+LeafState::LeafState(State* gs, int playersThatMoved, int allPlayers, int playersTurn, std::vector<int> tmpcontStrategies){
+    passThrough = gs;
+    playersDecided = playersThatMoved;
+    totalPlayers = allPlayers;
+    playerToMove = playersTurn;
+    contStrategies = tmpcontStrategies;
+    
+    this->playerCards = gs->playerCards;
+    this->tableCards = gs->tableCards;
+    this->lastActions = gs->lastActions;
+    this->isPlayerIn[0] = gs->isPlayerIn[0];
+    this->isPlayerIn[1] = gs->isPlayerIn[1];
+    this->bets[0] = gs->bets[0];
+    this->bets[1] = gs->bets[1];
+    this->stacks[0] = gs->stacks[0];
+    this->stacks[1] = gs->stacks[1];
+    this->history = gs->history;
+    this->playersInHand = gs->playersInHand;
+    this->bettingRound = gs->bettingRound;
+}
+
+int LeafState::whichState(){return 4;}
+
+State* LeafState::GetNextLeafState(){
+    return new LeafState(passThrough,playersDecided+1,totalPlayers, GetNextPlayer(), contStrategies);
+}
+
+void LeafState::SetStrategy(int k){
+    contStrategies[playerToMove] = k;
+}
+
+int LeafState::GetNextPlayer(){
+    
+    for(int i = (playerToMove+1)%nofPlayers;i!=playerToMove;i=(i+1)%nofPlayers){
+        if(isPlayerIn[i])
+            return i;
+    }
+    return -1;
+}
+
+State* LeafState::GetSavedState(){
+    return passThrough;
+}
+
+bool LeafState::IsPlayerTurn(int player){
+    return playerToMove==player;
+}
+
+std::vector<int> LeafState::GetStrategies(){
+    return contStrategies;
+}
+
+bool LeafState::HaveAllDecided(){
+    return !(playersDecided<totalPlayers);
+}
+
+Infoset* LeafState::GetInfosetLeaf(){
+    
+    if(infosetStringGenerated == false){
+        std::string historyString;// = "";//+history;
+        
+        for(ACTION acti : history){
+            historyString += MapAction[acti];
+        }
+        
+        int tableCardsSize = tableCards.size();
+        uint8_t cardarray[tableCardsSize+2];
+        
+        //cardarray[0]=tempPlayerCards[playerToMove][0];
+        //cardarray[1]=tempPlayerCards[playerToMove][1];
+        cardarray[0]=playerCards[playerToMove][0];
+        cardarray[1]=playerCards[playerToMove][1];
+        
+        for(int i = 0;i<tableCardsSize;++i){
+            cardarray[2+i] = tableCards.at(i);
+        }
+        
+        std::string cardString = "L";
+        //change to no abstraction! (still lossless applies???)
+        if (tableCardsSize == 0)
+        {
+            
+            unsigned long long index = hand_index_last(&indexer_2, cardarray);
+            //std::cout <<"Index Preflop: "<<index<<std::endl;
+            cardString += "P" + std::to_string(index);;
+        }
+        else if (tableCardsSize == 3)
+        {
+            long index = hand_index_last(&indexer_2_3, cardarray);
+            //std::cout <<"Index Flop: "<<index<<std::endl;
+            cardString += "F" + std::to_string(index);
+        }
+        else if (tableCardsSize == 4)
+        {
+            //std::cout << "fucin index dawg " << hand_index_last(&indexer_2_4, cardarray) <<std::endl;
+            long index = hand_index_last(&indexer_2_4, cardarray);
+            //std::cout <<"Index Turn: "<<index<<std::endl;
+            cardString += "T" + std::to_string(index);
+        }
+        else
+        {
+            long index = hand_index_last(&indexer_2_5, cardarray);
+            //std::cout <<"Index River: "<<index<<std::endl;
+            cardString += "R" + std::to_string(index);
+        }
+        infosetString = historyString + cardString;
+        infosetStringGenerated = true;
+        
+    }
+    
+//    Global.nodeMap.TryGetValue(infosetString, out Infoset infoset);
+    //std::cout << "Infoset String is: " << infosetString << std::endl;
+    std::map<std::string,Infoset*>::iterator mit = nodeMap.find(infosetString);
+    if(mit != nodeMap.end()){
+        //std::cout << "Already have this mf: " << GetValidActionsCount() << std::endl;
+        return mit->second;
+        //return infoset;
+    }
+    else
+    {
+        //std::cout << "Had to create this mf: " <<  GetValidActionsCount() << std::endl;
+        Infoset* infoset = new Infoset(4); //4 verschiedene optionen oder???
+//        Infoset infosetRet = Global.nodeMap.GetOrAdd(infosetString, infoset);
+        nodeMap[infosetString] = infoset;
+        return infoset;
+    }
+}
 
 
 PlayState::PlayState(int bettingRound, int playerToMove, int lastToMove, int minRaise,
@@ -569,6 +1063,12 @@ PlayState::PlayState(int bettingRound, int playerToMove, int lastToMove, int min
 
 
 int PlayState::whichState(){return 0;}
+
+State* PlayState::GetLeafState(State* gs){
+    
+    int playersIn = gs->playersInHand;
+    return new LeafState(gs,playersIn);//passThrough,playersDecided+1,totalPlayers, GetNextPlayer(), contStrategies <- des kommt noch rein hier
+}
 
 void PlayState::CreateChildren(){
     
@@ -1117,6 +1617,7 @@ bool PlayState::IsPlayerInHand(int player){
 }
 
 Infoset* PlayState::GetInfoset(){
+
     
     if(infosetStringGenerated == false){
         std::string historyString;// = "";//+history;
@@ -1194,6 +1695,79 @@ Infoset* PlayState::GetInfoset(){
 }
 
 
+Infoset* PlayState::GetInfosetRealTime(){
+    
+    if(infosetStringGenerated == false){
+        std::string historyString;// = "";//+history;
+        
+        for(ACTION acti : history){
+            historyString += MapAction[acti];
+        }
+        
+        int tableCardsSize = tableCards.size();
+        uint8_t cardarray[tableCardsSize+2];
+        
+        //cardarray[0]=tempPlayerCards[playerToMove][0];
+        //cardarray[1]=tempPlayerCards[playerToMove][1];
+        //cardarray[0]=playerCards[playerToMove][0];
+        //cardarray[1]=playerCards[playerToMove][1];
+        cardarray[0]=playerCards[0][0];
+        cardarray[1]=playerCards[0][1];
+        
+        for(int i = 0;i<tableCardsSize;++i){
+            cardarray[2+i] = tableCards.at(i);
+        }
+        
+        std::string cardString = "S";
+        //change to no abstraction! (still lossless applies???)
+        if (tableCardsSize == 0)
+        {
+            
+            unsigned long long index = hand_index_last(&indexer_2, cardarray);
+            //std::cout <<"Index Preflop: "<<index<<std::endl;
+            cardString += "P" + std::to_string(index);;
+        }
+        else if (tableCardsSize == 3)
+        {
+            long index = hand_index_last(&indexer_2_3, cardarray);
+            //std::cout <<"Index Flop: "<<index<<std::endl;
+            cardString += "F" + std::to_string(index);
+        }
+        else if (tableCardsSize == 4)
+        {
+            //std::cout << "fucin index dawg " << hand_index_last(&indexer_2_4, cardarray) <<std::endl;
+            long index = hand_index_last(&indexer_2_4, cardarray);
+            //std::cout <<"Index Turn: "<<index<<std::endl;
+            cardString += "T" + std::to_string(index);
+        }
+        else
+        {
+            long index = hand_index_last(&indexer_2_5, cardarray);
+            //std::cout <<"Index River: "<<index<<std::endl;
+            cardString += "R" + std::to_string(index);
+        }
+        infosetString = historyString + cardString;
+        infosetStringGenerated = true;
+        
+    }
+    
+//    Global.nodeMap.TryGetValue(infosetString, out Infoset infoset);
+    //std::cout << "Infoset String is: " << infosetString << std::endl;
+    std::map<std::string,Infoset*>::iterator mit = nodeMap.find(infosetString);
+    if(mit != nodeMap.end()){
+        //std::cout << "Already have this mf: " << GetValidActionsCount() << std::endl;
+        return mit->second;
+        //return infoset;
+    }
+    else
+    {
+        //std::cout << "Had to create this mf: " <<  GetValidActionsCount() << std::endl;
+        Infoset* infoset = new Infoset(GetValidActionsCount());
+//        Infoset infosetRet = Global.nodeMap.GetOrAdd(infosetString, infoset);
+        nodeMap[infosetString] = infoset;
+        return infoset;
+    }
+}
 
 
 Infoset* PlayState::GetInfosetSecondary(){
