@@ -7,6 +7,7 @@
 
 #include "CardTranslation.hpp"
 #include <iostream>
+#include <cstdlib>
 
 Card::Card(char cardString[]){
     int rank;
@@ -60,4 +61,31 @@ Card::Card(int cardIndex){
     //this->cardname = {RANK_TO_CHAR[rank],SUIT_TO_CHAR[suit]};
     this->cardname[0] = RANK_TO_CHAR[rank];
     this->cardname[1] = SUIT_TO_CHAR[suit];
+}
+
+Card ReadCard(const char* prompt){
+
+    const std::string ranks = "23456789TJQKA";
+    const std::string suits = "cdhs";
+
+    while(true){
+        std::cout << prompt << std::endl;
+
+        std::string token;
+        if(!(std::cin >> token)){
+            std::cout << "No more input, giving up." << std::endl;
+            std::exit(EXIT_FAILURE);
+        }
+
+        if(token.size() == 2 &&
+           ranks.find(token[0]) != std::string::npos &&
+           suits.find(token[1]) != std::string::npos){
+            char buffer[2] = {token[0], token[1]};
+            return Card(buffer);
+        }
+
+        std::cout << "Could not read '" << token
+                  << "'. Expected rank " << ranks << " then suit " << suits
+                  << ", e.g. Ah or Ts." << std::endl;
+    }
 }

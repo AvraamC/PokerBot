@@ -231,16 +231,8 @@ void TerminalState::CreateRewards()
     }
     else
     {
-        char card1char[2];
-        std::cout << "Insert Opponent card 1: "<<std::endl;
-        std::cin >> card1char;
-        Card card1class(card1char);
-        int card1 = card1class.cardindex;
-        char card2char[2];
-        std::cout << "Insert Opponent card 2: "<<std::endl;
-        std::cin >> card2char;
-        Card card2class(card2char);
-        int card2 = card2class.cardindex;
+        int card1 = ReadCard("Insert Opponent card 1: ").cardindex;
+        int card2 = ReadCard("Insert Opponent card 2: ").cardindex;
         std::vector<int> tmp{card1,card2};
         playerCards.push_back(tmp);
         // at least 2 players are in
@@ -471,69 +463,29 @@ void ChanceState::CreateChildren(){
             std::cin >> card1;
             std::string card2;
             std::cin >> card2;*/
-            char card1char[2];
-            char card2char[2];
-            std::cout << "Insert card1: "<<std::endl;
-            std::cin >> card1char;
-            Card card1class(card1char);
-            int card1 = card1class.cardindex;
-            std::cout << "Insert card2: "<<std::endl;
-            std::cin >> card2char;
-            Card card2class(card2char);
-            int card2 = card2class.cardindex;
+            int card1 = ReadCard("Insert card1: ").cardindex;
+            int card2 = ReadCard("Insert card2: ").cardindex;
             std::vector<int> tmp{card1,card2};
             playerCardsNew.push_back(tmp);
         }break;
-            
+
         case 1: {
             /*playerToMove+=1;
             playerToMove = playerToMove%nofPlayers;
             lastPlayer +=1;
             lastPlayer = lastPlayer%nofPlayers;
             lastToMoveTemp = lastPlayer;*/
-            char fcard1char[2];
-            char fcard2char[2];
-            char fcard3char[2];
-            std::cout << "Insert Flop card 1: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard1char;
-            //std::getline(std::cin,fcard1char);
-            Card fcard1class(fcard1char);
-            int fcard1 = fcard1class.cardindex;
-            std::cout << "Insert Flop card 2: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard2char;
-            Card fcard2class(fcard2char);
-            int fcard2 = fcard2class.cardindex;
-            std::cout << "Insert Flop card 3: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard3char;
-            Card fcard3class(fcard3char);
-            int fcard3 = fcard3class.cardindex;
-            tableCardsNew.push_back(fcard1);
-            tableCardsNew.push_back(fcard2);
-            tableCardsNew.push_back(fcard3);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 1: ").cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 2: ").cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 3: ").cardindex);
         }break;
-            
+
         case 2: {
-            //int tcard1;
-            char tcard1char[2];
-            std::cout << "Insert Turn card: "<<std::endl;
-            std::cin.clear();
-            std::cin >> tcard1char;
-            Card tcard1class(tcard1char);
-            //int fcard2 = tcard1class.cardindex;
-            tableCardsNew.push_back(tcard1class.cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Turn card: ").cardindex);
         }break;
-            
+
         case 3: {
-            //int rcard1;
-            char rcard1char[2];
-            std::cout << "Insert River card: "<<std::endl;
-            std::cin.clear();
-            std::cin >> rcard1char;
-            Card rcard1class(rcard1char);
-            tableCardsNew.push_back(rcard1class.cardindex);
+            tableCardsNew.push_back(ReadCard("Insert River card: ").cardindex);
         }break;
     }
     
@@ -606,65 +558,24 @@ void ChanceState::CreateChildrenRealTime(){
         case 0: {
             Deck::shared_instance().Shuffle();
             
-            char card1char[2];
-            char card2char[2];
-            std::cout << "Insert card1: "<<std::endl;
-            std::cin >> card1char;
-            Card card1class(card1char);
-            int card1 = card1class.cardindex;
-            std::cout << "Insert card2: "<<std::endl;
-            std::cin >> card2char;
-            Card card2class(card2char);
-            int card2 = card2class.cardindex;
+            int card1 = ReadCard("Insert card1: ").cardindex;
+            int card2 = ReadCard("Insert card2: ").cardindex;
             std::vector<int> tmp{card1,card2};
             playerCardsNew.push_back(tmp);
         }break;
-            
+
         case 1: {
-            
-            char fcard1char[2];
-            char fcard2char[2];
-            char fcard3char[2];
-            std::cout << "Insert Flop card 1: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard1char;
-            //std::getline(std::cin,fcard1char);
-            Card fcard1class(fcard1char);
-            int fcard1 = fcard1class.cardindex;
-            std::cout << "Insert Flop card 2: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard2char;
-            Card fcard2class(fcard2char);
-            int fcard2 = fcard2class.cardindex;
-            std::cout << "Insert Flop card 3: "<<std::endl;
-            std::cin.clear();
-            std::cin >> fcard3char;
-            Card fcard3class(fcard3char);
-            int fcard3 = fcard3class.cardindex;
-            tableCardsNew.push_back(fcard1);
-            tableCardsNew.push_back(fcard2);
-            tableCardsNew.push_back(fcard3);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 1: ").cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 2: ").cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Flop card 3: ").cardindex);
         }break;
-            
+
         case 2: {
-            //int tcard1;
-            char tcard1char[2];
-            std::cout << "Insert Turn card: "<<std::endl;
-            std::cin.clear();
-            std::cin >> tcard1char;
-            Card tcard1class(tcard1char);
-            //int fcard2 = tcard1class.cardindex;
-            tableCardsNew.push_back(tcard1class.cardindex);
+            tableCardsNew.push_back(ReadCard("Insert Turn card: ").cardindex);
         }break;
-            
+
         case 3: {
-            //int rcard1;
-            char rcard1char[2];
-            std::cout << "Insert River card: "<<std::endl;
-            std::cin.clear();
-            std::cin >> rcard1char;
-            Card rcard1class(rcard1char);
-            tableCardsNew.push_back(rcard1class.cardindex);
+            tableCardsNew.push_back(ReadCard("Insert River card: ").cardindex);
         }break;
     }
     
