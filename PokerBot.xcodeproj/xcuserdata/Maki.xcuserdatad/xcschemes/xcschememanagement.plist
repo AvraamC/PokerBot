@@ -9,15 +9,35 @@
 			<key>orderHint</key>
 			<integer>1</integer>
 		</dict>
-		<key>PokerBot copy.xcscheme_^#shared#^_</key>
+		<key>PokerBot OpenMP.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>4</integer>
+		</dict>
+		<key>PokerBot Single copy.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>3</integer>
+		</dict>
+		<key>PokerBot Single.xcscheme_^#shared#^_</key>
 		<dict>
 			<key>orderHint</key>
 			<integer>1</integer>
 		</dict>
-		<key>PokerBot.xcscheme_^#shared#^_</key>
+		<key>PokerBot copy.xcscheme_^#shared#^_</key>
 		<dict>
 			<key>orderHint</key>
 			<integer>0</integer>
+		</dict>
+		<key>PokerBot live.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>3</integer>
+		</dict>
+		<key>PokerBot.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
 		</dict>
 		<key>Teststuff.xcscheme_^#shared#^_</key>
 		<dict>
@@ -27,6 +47,21 @@
 	</dict>
 	<key>SuppressBuildableAutocreation</key>
 	<dict>
+		<key>203040F12569617100D7668A</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>203540DA259A76EF00336343</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>2059B37325854DB900BFB4ED</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
 		<key>20AE57BE251D55B700AA9B50</key>
 		<dict>
 			<key>primary</key>

@@ -17,7 +17,7 @@ private:
     int threadIndex = 0;
     
 public:
-    State rootState;
+    State* rootState;
     Trainer(int threadIndex);
     void ResetGame();
     void UpdateStrategy(State& gs, int traverser);
@@ -33,6 +33,7 @@ public:
     void PrintStartingHandsChart();
     void PrintStatistics(long iterations);
     void EnumerateActionSpace(State& gs);
+    void EnumerateActionSpace();
     
 };
 

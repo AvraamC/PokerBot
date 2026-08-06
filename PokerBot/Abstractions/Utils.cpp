@@ -10,6 +10,18 @@
 #include "Random.hpp"
 #include <fstream>
 
+int Utils::SampleDistribution(std::vector<float> probabilities){
+    //std::mt19937 rng;
+    double rand = RandomGen::shared_instance().NextDouble();
+    double sum = 0.0;
+    
+    for(int i = 0;i<probabilities.size();++i){
+        sum += probabilities[i];
+        if(sum>=rand)
+            return i;
+    }
+    return probabilities.size()-1;
+}
 
 int Utils::SampleDistribution(float *probabilities, int k){
     //std::mt19937 rng;

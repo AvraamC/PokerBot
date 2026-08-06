@@ -14,8 +14,8 @@
 
 class EMDTable{
 public:
-    int *flopIndices = nullptr;
-    int *turnIndices = nullptr;
+    static int *flopIndices;// = nullptr;
+    static int *turnIndices;// = nullptr;
     
     float **histogramsFlop = nullptr;
     float **histogramsTurn = nullptr;

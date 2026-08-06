@@ -20,7 +20,7 @@ class OCHSTable
 public:
     //const int local_preflopHistogramSize;
     int *preflopIndices;
-    int *riverIndices;
+    static int *riverIndices;
     float **histogramsPreflop;//[169][100];
     float **histogramsRiver;//[1][1];
     const std::string filenameOppClusters;

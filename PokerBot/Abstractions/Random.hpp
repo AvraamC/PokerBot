@@ -15,7 +15,7 @@ class RandomGen{
 private:
     //std::random_device rd;     // only used once to initialise (seed) engine
      //SEED
-    std::mt19937 rng;
+    std::mt19937 rng{30};
 public:
     static RandomGen &shared_instance() {static RandomGen randobj; return randobj;}
     int Next(int minValueInclusive,int maxValueExclusive);

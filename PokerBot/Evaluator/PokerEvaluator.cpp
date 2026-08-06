@@ -11,7 +11,7 @@
 
 Evaluator::Evaluator(){
     memset(HR, 0, sizeof(HR));
-    FILE * fin = fopen("../Evaluator/HandRanks.dat", "rb");
+    FILE * fin = fopen("./Evaluator/HandRanks.dat", "rb");
     if (!fin)
         std::cout << "Failed loading table!" << std::endl;
     size_t bytesread = fread(HR, sizeof(HR), 1, fin);    // get the HandRank Array

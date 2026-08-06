@@ -20,12 +20,12 @@
 #include <omp.h>
 
 
-
+int *OCHSTable::riverIndices;
 
 //float OCHSTable::histogramsPreflop[169][100];
 
 OCHSTable::OCHSTable()
-:  filenameOppClusters("OCHSOpponentClusters.txt"), filenameRiverClusters("OCHSRiverClusters.txt"), filenameRiverHistograms("OCHSRiverHistograms.txt")
+:  filenameOppClusters("./OCHSOpponentClusters.txt"), filenameRiverClusters("./OCHSRiverClusters.txt"), filenameRiverHistograms("./OCHSRiverHistograms.txt")
 {
     
     preflopIndices = nullptr;
@@ -35,11 +35,11 @@ OCHSTable::OCHSTable()
     
     
     
-    //LoadFromFile();//float **loadarray, const char *filename);
-    if(riverIndices != nullptr)
-        std::cout << "wazzup";//return;
-    else{
-    
+    LoadFromFile();//float **loadarray, const char *filename);
+    if(riverIndices != nullptr){
+        std::cout << "wazzup";
+        return;
+    }
     if(histogramsRiver == nullptr){
         if(preflopIndices == nullptr){
             CalculateOCHSOpponentClusters();
@@ -50,21 +50,14 @@ OCHSTable::OCHSTable()
         SaveToFile();//float **savearray, int rows, int cols, const char *filename);
     }
     
-    
     ClusterRiver();
     SaveToFile();
-    }
+    
 }
 
 
 void OCHSTable::CalculateOCHSOpponentClusters(){
-    
-    //std::mt19937 rng;
-    //std::uniform_int_distribution<int> uni(0,52);
-    
-    //Evaluator::shared_instance().EnumerateAll7CardHands();
-    
-    //assert(hand_indexer_init(1, (uint8_t[]){2}, &indexer_2)); //put inits into own file
+
     
     histogramsPreflop = new float*[169];
     for(int h = 0;h<169;++h)
@@ -77,12 +70,9 @@ void OCHSTable::CalculateOCHSOpponentClusters(){
     }
     
     long sharedLoopCounter = 0;
-    
-    #pragma omp parallel for schedule(dynamic)
+
+    // not parallelised: the body draws from the shared RandomGen singleton
     for(int i=0;i<169;++i){
-        
-        std::cout << omp_get_thread_num() << ": OCHSTable: Calculating Preflop Histograms "<< (float(i)/169*100) << "/100 %" << std::endl;
-        
         uint8_t ind_cards[2]; //Eig als heap mit "new"
         int cards[2];
         int cardEvalArray[7] = {99,99,99,99,99,99,99};
@@ -196,23 +186,15 @@ void OCHSTable::GenerateRiverHistograms(){
         for(int g=0;g<nofOpponentClusters;++g)
         histogramsRiver[h][g]=0;}
     
-    
-
-    
-    
-//    int i;
-    
-//#pragma omp parallel private(cardarray,cardoparray,ophand,i)
-//    {
-    //for(int i=0;i<indexer_2_5.round_size[1];i+=100){
     #pragma omp parallel for schedule(dynamic)
-    for(int i=0;i<indexer_2_5.round_size[1];++i){// REAL LOOP!!!!
-        std::cout << omp_get_thread_num() << ": OCHSTable: Calculating River Histograms "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
-        //std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
-        
+    for(int i=0;i<indexer_2_5.round_size[1];i+=100){
+    //for(int i=0;i<indexer_2_5.round_size[1];++i){// REAL LOOP!!!!
+        // declared inside the loop so each thread gets its own copy
         int cardarray[7];
         int cardoparray[7];
         uint8_t ophand[2];
+        std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
+        //std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t cards[7];
         hand_unindex(&indexer_2_5, indexer_2_5.rounds-1, i, cards);
@@ -253,7 +235,6 @@ void OCHSTable::GenerateRiverHistograms(){
                                      }
                                  }
     }
-//}
 }
 //void OCHSTable::SaveToFile(float **savearray, int rows, int cols, const char filename[]){
 void OCHSTable::SaveToFile(){
@@ -337,14 +318,17 @@ void OCHSTable::LoadFromFile(){
               }
             else{
                 histogramsRiver = new float*[indexer_2_5.round_size[1]];
-            for (int fy = 0; fy < (int)indexer_2_5.round_size[1]; fy++) {
-                histogramsRiver[fy] = new float[nofOpponentClusters];
-                for (int fz = 0; fz < nofOpponentClusters; fz++) {
-                  in >> histogramsRiver[fy][fz];
+                for (int fy = 0; fy < (int)indexer_2_5.round_size[1]; fy++) {
+                    histogramsRiver[fy] = new float[nofOpponentClusters];
+                        for (int fz = 0; fz < nofOpponentClusters; fz++) {
+                            in >> histogramsRiver[fy][fz];
+                            if (!in) {
+                                std::cout << "Error reading file for element.\n";
+                              }
+                        }
                 }
-            }
-              in.close();
-            std::cout << "Loading done" << std::endl;
+                in.close();
+                std::cout << "Loading done" << std::endl;
         
             }
             //histogramsRiver = new float*[];
