@@ -193,8 +193,10 @@ void OCHSTable::GenerateRiverHistograms(){
         int cardarray[7];
         int cardoparray[7];
         uint8_t ophand[2];
-        std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
-        //std::cout << "calculating hand "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
+        // throttled and single-threaded: an unconditional print here serialises
+        // the whole loop on the ostream lock and interleaves into garbage
+        if(omp_get_thread_num()==0 && i % 1000000 == 0)
+            std::cout << "OCHSTable: river histograms "<< (float(i)/indexer_2_5.round_size[1]*100) << "/100 %" << std::endl;
         
         uint8_t cards[7];
         hand_unindex(&indexer_2_5, indexer_2_5.rounds-1, i, cards);

@@ -64,8 +64,10 @@ void EMDTable::GenerateTurnHistograms(){
     #pragma omp parallel for schedule(dynamic)
     for(int i=0;i<indexer_2_4.round_size[1];i+=100){
         
-        std::cout << "calculating hand "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
-        
+        // throttled and single-threaded: see note in OCHS::GenerateRiverHistograms
+        if(omp_get_thread_num()==0 && i % 100000 == 0)
+            std::cout << "EMDTable: turn histograms "<< (float(i)/indexer_2_4.round_size[1]*100) << "/100 %" << std::endl;
+
         uint8_t cardsTurn[6];
         int countTable[3][3];
         int cardEvalTurn[6];
@@ -158,8 +160,10 @@ void EMDTable::GenerateFlopHistograms(){
     //for(int i = 0;i<indexer_2_3.round_size[1];++i){ REAL LOOP!
     #pragma omp parallel for schedule(dynamic)
     for(int i = 0;i<indexer_2_3.round_size[1];i+=10){
-        std::cout << "calculating flop hand "<< (float(i)/indexer_2_3.round_size[1]*100) << "/100 %" << std::endl;
-        
+        // throttled and single-threaded: see note in OCHS::GenerateRiverHistograms
+        if(omp_get_thread_num()==0 && i % 10000 == 0)
+            std::cout << "EMDTable: flop histograms "<< (float(i)/indexer_2_3.round_size[1]*100) << "/100 %" << std::endl;
+
         uint8_t unindCards[5];
         int cardsFlop[5];
         int cardsOppFlop[5];
