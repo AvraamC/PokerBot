@@ -1,0 +1,28 @@
+# Build output
+build/
+cmake-build-*/
+*.o
+*.a
+
+# Generated lookup table (~124 MB, rebuild with the gentable target)
+HandRanks.dat
+*.dat
+
+# Generated card abstractions (large; rebuild via the trainer)
+EMDFlopTable.txt
+EMDTurnTable.txt
+EMDFlopHistogram.txt
+EMDTurnHistogram.txt
+OCHSOpponentClusters.txt
+OCHSRiverClusters.txt
+OCHSRiverClusters_temp.txt
+OCHSRiverHistograms.txt
+actionSpace.txt
+
+# Trained blueprint strategy
+*.binary
+
+# macOS / Xcode
+.DS_Store
+xcuserdata/
+*.xcuserstate
