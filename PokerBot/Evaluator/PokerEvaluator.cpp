@@ -8,14 +8,22 @@
 #include "PokerEvaluator.hpp"
 #include "../Abstractions/GlobalsAbs.hpp"
 #include <iostream>
+#include <cstdlib>
 
 Evaluator::Evaluator(){
     memset(HR, 0, sizeof(HR));
     FILE * fin = fopen("./Evaluator/HandRanks.dat", "rb");
-    if (!fin)
-        std::cout << "Failed loading table!" << std::endl;
+    if (!fin){
+        std::cout << "Failed loading table! Expected ./Evaluator/HandRanks.dat "
+                     "(generate it with the gentable target)." << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
     size_t bytesread = fread(HR, sizeof(HR), 1, fin);    // get the HandRank Array
     fclose(fin);
+    if (bytesread != 1){
+        std::cout << "HandRanks.dat is truncated or corrupt." << std::endl;
+        std::exit(EXIT_FAILURE);
+    }
 }
 
 int Evaluator::Lookuphand(int* pCards)
