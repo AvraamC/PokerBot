@@ -1,40 +1,138 @@
 # RunPok
 
+Heads-up No-Limit Hold'em bot in C++. The pipeline is basically Modicum (Brown, Sandholm, Amos 2018):
+
+hand isomorphism indexing -> EMD/OCHS card abstraction with k-means -> MCCFR blueprint -> real-time
+depth-limited solving with Bayesian opponent modelling.
+
+Point of the whole thing is that it should run on a normal machine, no supercomputer and no GPU.
+
+## Build
+
+Needs cmake and libomp (`brew install cmake libomp` on Mac). OpenMP is optional but without it the
+abstraction generation is a lot slower.
+
+```
+cmake -S . -B build
+cmake --build build -j8
+```
+
+Gives three binaries: `gentable`, `trainer`, `livebot`.
+
+## Running it
+
+All data paths are relative to the working directory, so run everything from the same folder!
+
+```
+mkdir -p run/Evaluator && cd run
+../build/gentable && mv HandRanks.dat Evaluator/    # ~1 min, 124 MB
+../build/trainer                                     # abstractions, then MCCFR
+../build/livebot                                     # play
+```
+
+`trainer` does indexers -> abstractions -> MCCFR and writes `myfile.binary` every 100k iterations.
+The loop is 100M iterations so you will want to stop it way earlier. Do NOT Ctrl-C while it prints
+"Saving ..." though, the .txt gets truncated and the next run loads garbage (then just `rm *.txt`
+and start over, only HandRanks.dat is safe to keep).
+
+Abstraction generation writes a few GB of .txt into the working dir, so have space.
+
+`livebot` is not a game, it is an advisor. It asks you for your own cards, the board as it comes and
+what the opponent did, then tells you how to play. Cards are rank+suit, no space: `Ah`, `Ts`, `7c`.
+Heads-up only (`nofPlayers = 2`) and 100bb (`buyIn = 200`, `BB = 2`).
+
+## State of things
+
+Working: build, indexers, abstraction generation (parallel, measured ~5x on 16 cores), evaluator,
+action translation, both binaries run.
+
+Not done: nobody has trained a real blueprint and played a hand through to the end yet. That path is
+completely untested.
+
+Two things to keep in mind:
+
+- The abstraction loops are still subsampled (`i+=100` / `i+=10`, the real loop is commented out right
+  next to it) and the bucket counts are small (50/20/50 and 8 opponent clusters instead of 1000/16).
+  So whatever comes out right now is placeholder quality.
+- A blueprint is tied to the abstraction that produced it! The infoset keys are history + F/T/R +
+  clusterID, so if you regenerate the tables the old `myfile.binary` still loads but points at
+  completely different hands. No error, just a wrong bot. Keep the cluster index files together with
+  the blueprint.
+
+## Recent bug fixing (with Claude)
+
+Did a pass with Claude and it found a few things that were quietly breaking everything:
+
+- Regrets were `int`. The update did `regret += int(cfv_diff)` and at these stack sizes the differences
+  are usually below 1 chip, so they truncated to 0. 10k iterations of consistent signal accumulated to
+  exactly zero and the strategy stayed uniform. Linear CFR discounting truncated the same way. Floats now.
+- `assert(hand_indexer_init(...))` in `CreateIndexers()`. Release builds define NDEBUG, assert becomes a
+  no-op and the whole init call got compiled away, so every indexer was empty and nothing complained.
+- The pseudo-harmonic mapping was getting raw chip counts. It is only defined on pot fractions and is not
+  scale invariant, so it was not actually pseudo-harmonic at all.
+- The raise buckets in the solver path were off by one, an exact pot-sized bet was read as 1.5x pot. Also
+  `raises[0] <= frac < raises[1]` is a chained comparison and always true, so RAISE3 was unreachable.
+- Card input read into `char[2]` with `cin >>`, which overflows the buffer on every single card you type.
+- Xcode project was stale (never contained LiveBot/), replaced with CMake.
+
 # ToDo List:
+
+## Evaluation (new, and the most important one)
+- [ ] LBR (local best response) harness, gives a lower bound on exploitability
+- [ ] Fixed-seed benchmark over N hands so changes can actually be compared
+- [ ] Currently there is no way to tell if any change makes the bot better!!
 
 ## Card Evaluations
 - [x] Efficient Card Evaluator (2+2)
-- [ ] Fast card strengh histogram (Sandholm Paper)
-- [ ] use number of permutations too (currently disregard them!!)
-- [ ] implement symmetric matrix approach in order to speed computations up (already implemented in first ever script)
+- [x] Fast card strengh histogram (Sandholm Paper)
+- [ ] use number of permutations too (currently disregard them!!) - clustering treats every canonical
+      hand as one point, but AKs is 4 combos, AKo is 12, pairs are 6
+- [x] implement symmetric matrix approach in order to speed computations up
+- [ ] Restore the real (non-subsampled) loops and bucket counts, but only after evaluation exists
 
 ## Game abstractions
 - [x] Abstract game using card evals
-- [ ] Action abstraction with pseudo-harmonic mapping
+- [x] Action abstraction with pseudo-harmonic mapping
 - [x] How to program Tree using those, how are they implemented?
 - [x] Need indexing and speedup of those computed buckets
-- [ ] Implement dynamic action abstraction in code (Name it different then Raise1,2,3...)
+- [ ] Implement dynamic action abstraction in code (Name it different then Raise1,2,3...) - this is now
+      a blocker, nested solving needs arbitrary bet sizes in the tree and the enum does not allow it
 
   read [A Fast and Optimal Hand Isomorphism Algorithm](http://www.cs.cmu.edu/~kwaugh/publications/isomorphism13.pdf) for fast indexing
   and [Potential-aware Automated Abstraction of Sequential Games,and Holistic Equilibrium Analysis of Texas Hold’em Poker](https://www.aaai.org/Papers/AAAI/2007/AAAI07-008.pdf) for how to create abstractions
-  
+
   Useful GitHubs:
   https://github.com/kdub0/hand-isomorphism and https://github.com/pandaant/poker-cfrm/tree/master/src for EMD implementation
-  
+
 ## Monte Carlo Linear CFR
-- [x] Implement linear CFR used in Pluribus (use on Kuhn code)
+- [x] Implement linear CFR used in Pluribus (use on Kuhn code) - only actually works since the float fix
 - [x] Use pruning too
+- [ ] Go to DCFR(1.5, 0, 2), the paper says it matches or beats CFR+ everywhere and beta=0 plays nice
+      with pruning
+- [ ] Discount per 10^7 nodes touched instead of per iteration (that is what the paper does for MCCFR)
 - [ ] Figure out multi-user CFR
 
 ## Depth-limited search
-- [ ] How they use it 
-- [ ] Nested safe and unsafe search (implement unsafe version)
+- [x] How they use it
+- [x] Unsafe version (RealTimeSolving)
+- [ ] More continuation strategies, we use 4. Modicum Fig 2: 4 -> 2.8 mbb/g, 16 -> 1.4. Self-generative
+      method to build them
+- [ ] Nested solving for off-tree bets. Libratus Table 2: pseudo-harmonic 1465 mbb/h vs nested 119, so
+      translation is the worst option we have
+- [ ] Safe subgame solving (Reach-Maxmargin) if the unsafe one turns out too unstable
 
 ## Real-time search
-- [ ] Implement Bayesian joint distribution computation
-- [ ] 4 different playing styles
+- [x] Implement Bayesian joint distribution computation (Ganzfried/Sandholm endgame paper, Alg 2/3/4)
+- [x] 4 different playing styles (blueprint + fold/call/raise bias)
+- [ ] Bias should be x10 on the probability like in Modicum, we do x5 on the regret which is not the same
 - [ ] Implement balanced play using bayes distribution of own cards
 
 ## Parallel implementation in C++ or C
+- [x] Abstraction generation with OpenMP
+- [ ] Parallel MCCFR - the pragmas in AbsMain are still commented out, the working version is on the
+      `parallel` branch but that branch predates all the fixes above
 - [ ] Read Sandholm paper on distributed CFR
-- [ ] Implement everything with OpenMP (or even MPI)
+
+## Later / maybe
+- [ ] Small MLP for the leaf values instead of rollouts (Modicum 6.2, 34 floats in, 4 out, runs on CPU)
+- [ ] ReBeL is the successor but needs a PBS value net trained on ~128 machines with GPUs, so not for us
