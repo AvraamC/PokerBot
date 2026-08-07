@@ -84,12 +84,13 @@ int BlueprintAgent::ChooseAction(State& gs, int seat){
     if(infoset != nullptr && infoset->len_regret == n)
         sigma = infoset->GetFinalStrategy();
 
+    ++decisions;
     bool informative = false;
     if(sigma != nullptr){
         for(int i=0;i<n;++i)
             if(sigma[i] > 1.f/n + 1e-6f || sigma[i] < 1.f/n - 1e-6f){ informative = true; break; }
     }
-    if(!informative) ++unseen;
+    if(informative) ++informed;
 
     int pick;
     if(sigma == nullptr){

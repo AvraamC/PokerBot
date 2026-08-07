@@ -34,8 +34,11 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
     }
     else if (gs.whichState() == 1)
     {
-        gs = *gs.DoRandomAction(); // oder einfach gs selbst modifizieren mit void? check hier nochmal
-        UpdateStrategy(gs, traverser);
+        // Recurse into the child object. "gs = *gs.DoRandomAction()" slices the
+        // PlayState down to its State base and leaves gs a ChanceState, so this
+        // branch re-entered itself until bettingRound ran out and the
+        // actionCounter++ below was never reached at all.
+        UpdateStrategy(*gs.DoRandomAction(), traverser);
     }
     else if (gs.IsPlayerTurn(traverser))
     {
@@ -44,11 +47,13 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
         int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
         delete []sigma;
         gs.CreateChildren();
-        gs = *gs.children.at(randomIndex);
-        
+
+        if(randomIndex < 0 || randomIndex >= int(gs.children.size()))
+            return; // infoset width and child count disagree, nothing sensible to do
+
         infoset->actionCounter[randomIndex]++;
 
-        UpdateStrategy(gs, traverser);
+        UpdateStrategy(*gs.children.at(randomIndex), traverser);
     }
     else{
         gs.CreateChildren();
@@ -95,9 +100,9 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
         }
         else if (gs.whichState() == 1)
         {
-            // sample a from chance
-            gs.DoRandomAction();
-            return TraverseMCCFRPruned(gs, traverser);
+            // sample a from chance. The return value has to be used: recursing on gs
+            // itself just re-enters this branch on the same ChanceState forever.
+            return TraverseMCCFRPruned(*gs.DoRandomAction(), traverser);
         }
         else if (gs.IsPlayerTurn(traverser))
         {
