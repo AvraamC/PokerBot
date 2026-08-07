@@ -77,10 +77,16 @@ public:
     explicit BlueprintAgent(unsigned seed) : rng(seed) {}
     int ChooseAction(State& gs, int seat) override;
     std::string Name() const override { return "blueprint"; }
-    long UnseenInfosets() const { return unseen; }
+
+    long Decisions() const { return decisions; }
+    // Decisions where the average strategy was actually something other than uniform.
+    // If this is 0 the agent played uniformly at random the whole match and any win
+    // rate measured against it says nothing about the blueprint.
+    long InformedDecisions() const { return informed; }
 private:
     unsigned rng;
-    long unseen = 0;
+    long decisions = 0;
+    long informed = 0;
     unsigned Next();
 };
 

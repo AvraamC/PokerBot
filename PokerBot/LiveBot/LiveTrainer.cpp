@@ -35,8 +35,9 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
     }
     else if (gs.whichState() == 1)
     {
-        gs = *gs.DoRandomAction(); // oder einfach gs selbst modifizieren mit void? check hier nochmal
-        UpdateStrategy(gs, traverser);
+        // recurse into the child: assigning it into gs slices the PlayState down to
+        // its State base, leaving gs a ChanceState and this branch looping on itself
+        UpdateStrategy(*gs.DoRandomAction(), traverser);
     }
     else if (gs.IsPlayerTurn(traverser))
     {
@@ -45,11 +46,11 @@ void Trainer::UpdateStrategy(State& gs, int traverser){
         int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
         delete []sigma;
         gs.CreateChildren();
-        gs = *gs.children.at(randomIndex);
-        
+        if(randomIndex < 0 || randomIndex >= int(gs.children.size()))
+            return;
         infoset->actionCounter[randomIndex]++;
 
-        UpdateStrategy(gs, traverser);
+        UpdateStrategy(*gs.children.at(randomIndex), traverser);
     }
     else{
         gs.CreateChildren();
@@ -79,11 +80,11 @@ void Trainer::UpdateStrategyReal(State& gs, int traverser){
         int randomIndex = util.SampleDistribution(sigma,infoset->len_regret); //change 3 to len_sigma
         delete []sigma;
         gs.CreateChildren();
-        gs = *gs.children.at(randomIndex);
-        
+        if(randomIndex < 0 || randomIndex >= int(gs.children.size()))
+            return;
         infoset->actionCounter[randomIndex]++;
 
-        UpdateStrategyReal(gs, traverser);
+        UpdateStrategyReal(*gs.children.at(randomIndex), traverser);
     }
     else{
         gs.CreateChildren();
@@ -131,8 +132,9 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
         else if (gs.whichState() == 1)
         {
             // sample a from chance
-            gs.DoRandomAction();
-            return TraverseMCCFRPruned(gs, traverser);
+            // the return value has to be used, recursing on gs re-enters this
+            // branch on the same ChanceState forever
+            return TraverseMCCFRPruned(*gs.DoRandomAction(), traverser);
         }
         else if (gs.IsPlayerTurn(traverser))
         {
@@ -663,7 +665,7 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                 
                 ptrdiff_t infosetAction = distance(possibleActions.begin(), find(possibleActions.begin(), possibleActions.end(), opponentAction));
                 if(infosetAction >= possibleActions.size()) {
-                    std::cout<< "Wrong move chavron"<<std::endl;
+                    std::cout<< "Wrong move"<<std::endl;
                 }
                 gs->CreateChildren();
                 history_array.emplace_back(gs->playerToMove,gs->bettingRound-1,MapAction[opponentAction],infosetAction);

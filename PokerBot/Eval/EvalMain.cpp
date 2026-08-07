@@ -136,8 +136,29 @@ int main(int argc, char** argv){
     LBRAgent lbr(seed, 200, 0.f);
     BlueprintAgent bp(seed+3);
     MatchResult r = PlayMatch(lbr, bp, hands, seed);
+
+    const long dec = bp.Decisions();
+    const long inf = bp.InformedDecisions();
+    const double pct = dec ? 100.0*double(inf)/double(dec) : 0.0;
+
+    std::cout << "  blueprint had a real strategy in " << inf << " of " << dec
+              << " decisions (" << pct << "%)" << std::endl;
+
+    if(inf == 0){
+        std::cout << std::endl
+                  << "  !! The blueprint played uniformly at random for the WHOLE match."   << std::endl
+                  << "  !! GetFinalStrategy() builds on actionCounter, and every infoset"   << std::endl
+                  << "  !! it looked at had actionCounter all zeros, so there is no average"<< std::endl
+                  << "  !! strategy to play. Whatever number would be printed here measures"<< std::endl
+                  << "  !! a random agent, not your bot, so it is deliberately withheld."   << std::endl
+                  << "  !! Retrain with a build that accumulates the average strategy."     << std::endl;
+        return 2;
+    }
+
     PrintResult(r, "LBR", "blueprint");
-    std::cout << "  blueprint hit an unseen infoset " << bp.UnseenInfosets() << " times" << std::endl;
+    if(pct < 90.0)
+        std::cout << "  note: " << (100.0-pct) << "% of decisions fell back to uniform,"
+                  << " so this is a mix of blueprint and random play" << std::endl;
     std::cout << std::endl
               << "  positive means LBR is beating the blueprint, which is a lower bound"
               << std::endl
