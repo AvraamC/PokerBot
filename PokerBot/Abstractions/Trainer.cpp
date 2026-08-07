@@ -131,7 +131,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 {
                     if (explored->at(i))
                     {
-                        infoset->regret[i] += int(expectedValsChildren->at(i) - expectedVal);
+                        infoset->regret[i] += expectedValsChildren->at(i) - expectedVal;
                         infoset->regret[i] = std::max(regretFloor, infoset->regret[i]);
                     }
                 }
@@ -157,7 +157,7 @@ float Trainer::TraverseMCCFRPruned(State& gs, int traverser){
                 }
                 for (int i = 0; i < gs.children.size(); ++i)
                 {
-                    infoset->regret[i] += int(expectedValsChildren->at(i) - expectedVal);
+                    infoset->regret[i] += expectedValsChildren->at(i) - expectedVal;
                     infoset->regret[i] = std::max(regretFloor, infoset->regret[i]);
                 }
                 delete []sigma;
@@ -334,7 +334,7 @@ float Trainer::TraverseMCCFR(State& gs, int traverser, int iteration)
         }
         for (int i = 0; i < gs.children.size(); ++i)
         {
-            infoset.regret[i] += int(expectedValsChildren.at(i) - expectedVal);
+            infoset.regret[i] += expectedValsChildren.at(i) - expectedVal;
             infoset.regret[i] = std::max(regretFloor, infoset.regret[i]);
         }
         //std::cout<<"On the comeup"<<std::endl;
@@ -398,8 +398,6 @@ void Trainer::EnumerateActionSpace(State& gs)
     }
     else
     {
-        //std::cout << "Which State are we dawg: "<< gs.whichState() <<std::endl;
-        //std::cout << "Which Bets have we dawg: "<< gs.bets[0] << ", "<<gs.bets[1] <<std::endl;
         gs.CreateChildren();
 
         for (int i = 0; i < gs.children.size(); ++i)

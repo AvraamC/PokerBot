@@ -22,7 +22,7 @@
 
 void SaveToFile(){
     
-    std::cout <<"Saving you Dawg! " <<std::endl;
+    std::cout <<"Saving to File! " <<std::endl;
     
     std::ofstream outfile("myfile.binary", std::ofstream::binary);
     
@@ -39,8 +39,8 @@ void SaveToFile(){
         outfile.write(reinterpret_cast<const char*>(keyMap.c_str()),size);
         int lenreg = infoset->len_regret;
         outfile.write(reinterpret_cast<const char *>(&lenreg),sizeof(lenreg));
-        outfile.write((char *)infoset->regret,sizeof(int)*lenreg);
-        outfile.write((char *)infoset->actionCounter,sizeof(int)*lenreg);
+        outfile.write((char *)infoset->regret,sizeof(float)*lenreg);
+        outfile.write((char *)infoset->actionCounter,sizeof(float)*lenreg);
     }
 
     outfile.close();
@@ -50,7 +50,7 @@ void SaveToFile(){
                   
 void LoadFromFile(){
   
-    std::cout <<"Loading Dawg! " <<std::endl;
+    std::cout <<"Loading File! " <<std::endl;
   
 
     std::ifstream infile("myfile.binary", std::ifstream::binary);
@@ -69,8 +69,8 @@ void LoadFromFile(){
         infile.read(reinterpret_cast<char *>(&lenact), sizeof(lenact));
         
         Infoset* infoset = new Infoset(lenact);
-        infile.read((char *)infoset->regret, sizeof(int)*lenact);
-        infile.read((char *)infoset->actionCounter, sizeof(int)*lenact);
+        infile.read((char *)infoset->regret, sizeof(float)*lenact);
+        infile.read((char *)infoset->actionCounter, sizeof(float)*lenact);
         nodeMap[str] = infoset;
 
         
@@ -187,7 +187,6 @@ void Train()
             {
                 //std::cout<<"TraverseMCCFR(traverser, t)"<<std::endl;
                 trainer->TraverseMCCFR(traverser, t);
-                //std::cout<<"Done with this shizz"<<std::endl;
             }
         }
         /*

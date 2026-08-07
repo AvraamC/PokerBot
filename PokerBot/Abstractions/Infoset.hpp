@@ -33,11 +33,12 @@ class Infoset{
 
 public:
     
-    int* regret;
-    int* actionCounter;
-    //float* actionCounter;
+    // float, not int: per-iteration counterfactual value differences are routinely
+    // below 1 chip at these stack sizes, and integer truncation threw them away.
+    float* regret = nullptr;
+    float* actionCounter = nullptr;
     int len_regret = -1;
-    std::map<INFOACTION, std::pair<int, int>> infoAll; //has for each possible action the regret and actioncounter
+    std::map<INFOACTION, std::pair<float, float>> infoAll; //has for each possible action the regret and actioncounter
     
 public:
     Infoset();

@@ -19,7 +19,7 @@
 
 void LoadFromFile(){
   
-    std::cout <<"Loading Dawg! " <<std::endl;
+    std::cout <<"Loading File! " <<std::endl;
   
 
     std::ifstream infile("myfile.binary", std::ifstream::binary);
@@ -38,8 +38,8 @@ void LoadFromFile(){
         infile.read(reinterpret_cast<char *>(&lenact), sizeof(lenact));
         
         Infoset* infoset = new Infoset(lenact);
-        infile.read((char *)infoset->regret, sizeof(int)*lenact);
-        infile.read((char *)infoset->actionCounter, sizeof(int)*lenact);
+        infile.read((char *)infoset->regret, sizeof(float)*lenact);
+        infile.read((char *)infoset->actionCounter, sizeof(float)*lenact);
         nodeMap[str] = infoset;
 
         

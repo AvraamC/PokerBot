@@ -918,7 +918,6 @@ Infoset* PlayState::GetInfoset(){
         }
         else if (tableCardsSize == 4)
         {
-            //std::cout << "fucin index dawg " << hand_index_last(&indexer_2_4, cardarray) <<std::endl;
             long index = EMDTable::turnIndices[hand_index_last(&indexer_2_4, cardarray)];
             //std::cout <<"Index Turn: "<<index<<std::endl;
             cardString += "T" + std::to_string(index);
