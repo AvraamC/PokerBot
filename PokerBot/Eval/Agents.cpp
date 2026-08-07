@@ -66,6 +66,15 @@ int RandomAgent::ChooseAction(State& gs, int seat){
     return int(Next() % gs.children.size());
 }
 
+// True if the distribution says anything beyond "all actions equally likely".
+static bool NonUniform(const float* sigma, int n){
+    if(sigma == nullptr || n <= 1) return false;
+    const float u = 1.f/float(n);
+    for(int i=0;i<n;++i)
+        if(sigma[i] > u + 1e-6f || sigma[i] < u - 1e-6f) return true;
+    return false;
+}
+
 unsigned BlueprintAgent::Next(){
     rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
     return rng;
@@ -77,20 +86,24 @@ int BlueprintAgent::ChooseAction(State& gs, int seat){
     const int n = int(gs.children.size());
 
     Infoset* infoset = gs.GetInfoset();
+    const bool usable = (infoset != nullptr && infoset->len_regret == n);
 
     // GetFinalStrategy is the average strategy, which is the thing that actually
     // converges to equilibrium - the current regret-matched strategy does not.
-    float* sigma = nullptr;
-    if(infoset != nullptr && infoset->len_regret == n)
-        sigma = infoset->GetFinalStrategy();
+    float* sigma = usable ? infoset->GetFinalStrategy() : nullptr;
 
     ++decisions;
-    bool informative = false;
-    if(sigma != nullptr){
-        for(int i=0;i<n;++i)
-            if(sigma[i] > 1.f/n + 1e-6f || sigma[i] < 1.f/n - 1e-6f){ informative = true; break; }
-    }
+    bool informative = NonUniform(sigma, n);
     if(informative) ++informed;
+
+    // Diagnostic path: the average strategy only exists preflop, so postflop we would
+    // otherwise play uniformly. Fall back to regret matching to see how much of the
+    // exploitability comes from that random tail.
+    if(!informative && useRegretFallback && usable){
+        delete[] sigma;
+        sigma = infoset->CalculateStrategy();
+        if(NonUniform(sigma, n)) ++fallback;
+    }
 
     int pick;
     if(sigma == nullptr){

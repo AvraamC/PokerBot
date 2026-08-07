@@ -74,19 +74,33 @@ private:
 // never loaded).
 class BlueprintAgent : public Agent {
 public:
-    explicit BlueprintAgent(unsigned seed) : rng(seed) {}
+    // regretFallback is a DIAGNOSTIC only. The average strategy is what CFR says to
+    // play; regret matching on the current regrets is not. But the average strategy
+    // is only accumulated preflop, so postflop this agent otherwise plays uniformly
+    // at random. Turning the fallback on tells us how much of the measured
+    // exploitability is that random tail rather than the strategy itself.
+    explicit BlueprintAgent(unsigned seed, bool regretFallback = false)
+        : rng(seed), useRegretFallback(regretFallback) {}
+
     int ChooseAction(State& gs, int seat) override;
-    std::string Name() const override { return "blueprint"; }
+    std::string Name() const override {
+        return useRegretFallback ? "blueprint+rm" : "blueprint";
+    }
 
     long Decisions() const { return decisions; }
-    // Decisions where the average strategy was actually something other than uniform.
-    // If this is 0 the agent played uniformly at random the whole match and any win
-    // rate measured against it says nothing about the blueprint.
+    // Decisions where the average strategy was something other than uniform. If this
+    // is 0 the agent played uniformly at random the whole match and any win rate
+    // measured against it says nothing about the blueprint.
     long InformedDecisions() const { return informed; }
+    // Decisions the fallback rescued: no average strategy, but regret matching gave
+    // something non-uniform.
+    long FallbackDecisions() const { return fallback; }
 private:
     unsigned rng;
+    bool useRegretFallback;
     long decisions = 0;
     long informed = 0;
+    long fallback = 0;
     unsigned Next();
 };
 
