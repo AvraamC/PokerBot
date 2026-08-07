@@ -88,6 +88,19 @@ add_executable(livebot
 target_link_libraries(livebot PRIVATE pokerbot_core)
 
 # ---------------------------------------------------------------------------
+# lbr - evaluation harness. Shares State/Trainer with the trainer target, so it
+# measures the same game tree the blueprint was trained on.
+# ---------------------------------------------------------------------------
+add_executable(lbr
+    PokerBot/Eval/EvalMain.cpp
+    PokerBot/Eval/Match.cpp
+    PokerBot/Eval/Agents.cpp
+    PokerBot/Eval/LBR.cpp
+    PokerBot/Abstractions/State.cpp
+)
+target_link_libraries(lbr PRIVATE pokerbot_core)
+
+# ---------------------------------------------------------------------------
 # gentable - writes HandRanks.dat, the 2+2 evaluator lookup table (~124 MB).
 # Deliberately not linked against pokerbot_core: it only needs the raw
 # evaluator, and pokerbot_core's Evaluator singleton wants HandRanks.dat to

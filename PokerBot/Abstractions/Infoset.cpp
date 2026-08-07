@@ -16,8 +16,10 @@ Infoset::Infoset(int actions){
     this->len_regret = actions;
     if (actions != 0){
         // chance node
-        regret = new float[actions];
-        actionCounter = new float[actions];
+        // value-initialised: a fresh infoset must start at zero regret, and
+        // plain new float[n] leaves the contents indeterminate
+        regret = new float[actions]();
+        actionCounter = new float[actions]();
     }
     
 };
