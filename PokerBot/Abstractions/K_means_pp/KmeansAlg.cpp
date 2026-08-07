@@ -10,9 +10,37 @@
 #include "Random.hpp"
 #include <type_traits>
 #include <vector>
+#include <algorithm>
 #include <cmath>
 #include <iostream> //only debug
 #include <omp.h>
+
+// k-means++ picks each new centre by sampling proportional to the squared distance from
+// the nearest existing centre, rejecting indices that are already centres. If those
+// distances all collapse to zero - which happens as soon as the sampled rows are
+// identical to each other - the normalised probabilities are all zero, SampleDistribution
+// falls through to "return k-1" and hands back the same index forever. The original
+// rejection loop had no bound and simply hung. Cap the retries, then take any free index.
+template <typename T>
+static int PickUnusedIndex(Utils& util, T* probs, int maxSamples, const std::vector<int>& used){
+
+    for(int attempt = 0; attempt < 100; ++attempt){
+        int s = util.SampleDistribution(probs, maxSamples);
+        if(std::find(used.begin(), used.end(), s) == used.end())
+            return s;
+    }
+    for(int s = 0; s < maxSamples; ++s)
+        if(std::find(used.begin(), used.end(), s) == used.end())
+            return s;
+    return maxSamples - 1; // caller asked for more centres than there are samples
+}
+
+// True if the row holds an actual histogram rather than all zeros.
+static bool RowHasData(float **data, int row, const int cols){
+    for(int c = 0; c < cols; ++c)
+        if(data[row][c] != 0.f) return true;
+    return false;
+}
 
 
 void Kmeans::ClusterEMD(int *recordCenters, float **data, int k, int nofRuns, const int rows, const int cols, int* _bestCenters=nullptr){
@@ -319,11 +347,7 @@ void Kmeans::FindStartingCentersEMD(float **data, int k, float **centers, const 
             for(int p = 0;p<maxSamples;++p){
                 distancesToBestCenter[p] /= (sum+1e-8);
             }
-            int centerIndexSample = util.SampleDistribution(distancesToBestCenter,maxSamples);
-            
-            while (std::find(centerIndices.begin(),centerIndices.end(),centerIndexSample)!= centerIndices.end()) {
-                centerIndexSample = util.SampleDistribution(distancesToBestCenter,maxSamples);
-            }
+            int centerIndexSample = PickUnusedIndex(util, distancesToBestCenter, maxSamples, centerIndices);
             CopyArray(dataTemp, centers, centerIndexSample, c, cols);
             centerIndices.push_back(centerIndexSample);
             
@@ -391,11 +415,7 @@ void Kmeans::FindStartingCentersL2(float **data, int k, float **centers, const i
             for(int p = 0;p<maxSamples;++p){
                 distancesToBestCenter[p] /= (sum+1e-8);
             }
-            int centerIndexSample = util.SampleDistribution(distancesToBestCenter,maxSamples);
-            
-            while (std::find(centerIndices.begin(),centerIndices.end(),centerIndexSample)!= centerIndices.end()) {
-                centerIndexSample = util.SampleDistribution(distancesToBestCenter,maxSamples);
-            }
+            int centerIndexSample = PickUnusedIndex(util, distancesToBestCenter, maxSamples, centerIndices);
             CopyArray(dataTemp, centers, centerIndexSample, c,cols);
             centerIndices.push_back(centerIndexSample);
             
@@ -474,19 +494,44 @@ double Kmeans::AddDouble(double *location1, double value){
 
 
 void Kmeans::GetUniqueRandomNumbers(float **data, int nofSamples, float **dataTemp, const int rows, const int cols){
-    
-    int numbersleft = nofSamples;
+
+    // Rows are only populated where the histogram generator actually ran. While the
+    // generation loops are subsampled (i+=100 / i+=10) roughly 99% of rows are all
+    // zeros, and seeding k-means++ from those makes every pairwise distance 0, which
+    // leaves it with no way to tell candidate centres apart. So prefer populated rows.
+    // If there are not enough of them, fall back to taking anything rather than spin.
+    const long maxDraws = long(nofSamples) * 2000L;
+
     int destinationIndex = 0;
+    long draws = 0;
+    bool requireData = true;
     std::vector<int> numbercontainer;
-    while(numbersleft>0){
-        std::cout << "numbersleft "<< numbersleft << "/" << nofSamples<<std::endl;
-        int rand = RandomGen::shared_instance().Next(0,rows);
-        if(!(std::find(numbercontainer.begin(), numbercontainer.end(), rand) != numbercontainer.end())){
-            numbercontainer.push_back(rand);
-            numbersleft--;
-            CopyArray(data, dataTemp, rand, destinationIndex, cols);
-            destinationIndex++;
+
+    while(destinationIndex < nofSamples){
+
+        if(requireData && draws > maxDraws){
+            requireData = false;
+            std::cout << "GetUniqueRandomNumbers: could not find " << nofSamples
+                      << " populated rows in " << draws
+                      << " draws, taking empty ones too - the abstraction will be poor"
+                      << std::endl;
         }
+        ++draws;
+
+        int rand = RandomGen::shared_instance().Next(0,rows);
+
+        if(std::find(numbercontainer.begin(), numbercontainer.end(), rand) != numbercontainer.end())
+            continue;
+        if(requireData && !RowHasData(data, rand, cols))
+            continue;
+
+        numbercontainer.push_back(rand);
+        CopyArray(data, dataTemp, rand, destinationIndex, cols);
+        ++destinationIndex;
+
+        if(destinationIndex % 100 == 0 || destinationIndex == nofSamples)
+            std::cout << "  sampled " << destinationIndex << "/" << nofSamples
+                      << " rows (" << draws << " draws)" << std::endl;
     }
 }
 
