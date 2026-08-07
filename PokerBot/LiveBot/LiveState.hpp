@@ -16,6 +16,12 @@
 #include "../Abstractions/OCHS.hpp"
 #include "../Abstractions/EMDTable.hpp"
 
+// Maps an opponent raise (in chips) onto one of the abstraction's raise buckets
+// using randomized pseudo-harmonic translation (Ganzfried & Sandholm 2013).
+// A raise that is already one of the abstraction's sizes maps to itself with
+// probability 1, as the paper's boundary-constraint desideratum requires.
+ACTION TranslateRaise(int raise, int pot);
+
 class State{
 public:
     

@@ -15,7 +15,55 @@
 #include <map>
 #include <regex>
 #include "CardTranslation.hpp"
+#include "../Abstractions/Utils.hpp"
 #include <sstream>
+#include <algorithm>
+
+// Randomized pseudo-harmonic action translation (Ganzfried & Sandholm 2013).
+// f(x) = ((B-x)(1+A)) / ((B-A)(1+x)) is only defined on pot-normalised sizes; it is
+// not scale invariant, so A, B and x are divided by the pot here. They arrive and
+// leave in chips.
+static int RandomPseudoHarmonic(int A,int B,int x,int pot){
+    if(pot <= 0 || B <= A) return A; // nothing meaningful to interpolate between
+
+    float a  = float(A)/float(pot);
+    float b  = float(B)/float(pot);
+    float xn = float(x)/float(pot);
+
+    float probA = ((b-xn)*(1.f+a))/((b-a)*(1.f+xn));
+    probA = std::min(1.f, std::max(0.f, probA));
+
+    Utils util;
+    float probs[2] = {probA,1.f-probA};
+    return util.SampleDistribution(probs,2)==0 ? A : B;
+}
+
+ACTION TranslateRaise(int raise, int pot){
+
+    const ACTION buckets[3] = {ACTION::RAISE1, ACTION::RAISE2, ACTION::RAISE3};
+
+    std::vector<int> raiseAmounts;
+    for(float singRaise : raises)
+        raiseAmounts.push_back(int(singRaise*pot));
+
+    // lower_bound gives the first bucket >= raise, so a raise that exactly matches a
+    // bucket brackets against itself and pseudo-harmonic returns it with probability 1.
+    auto it = std::lower_bound(raiseAmounts.begin(), raiseAmounts.end(), raise);
+
+    size_t pos;
+    if(it == raiseAmounts.begin())      pos = 0;                       // below every bucket
+    else if(it == raiseAmounts.end())   pos = raiseAmounts.size()-1;   // above every bucket
+    else{
+        int lower = *(it-1);
+        int upper = *it;
+        int translated = RandomPseudoHarmonic(lower,upper,raise,pot);
+        pos = std::find(raiseAmounts.begin(), raiseAmounts.end(), translated) - raiseAmounts.begin();
+    }
+
+    if(pos >= raiseAmounts.size()) pos = raiseAmounts.size()-1;
+    std::cout << "Translated to: " << raiseAmounts[pos] << std::endl;
+    return buckets[pos];
+}
 /*
 State::State(const OCHSTable &ochstable,const EMDTable &emdtable){
     flopIndices = emdtable.flopIndices;
@@ -1025,21 +1073,7 @@ void PlayState::CreateChildren(){
             //int raise = (int)(raises[i]*pot);
             int actualRaise = (raise + bets[playerToMove]) - currentCall;
             
-            // float division: both operands are int, so this used to truncate the
-            // pot fraction to 0, 1 or 2 before any comparison happened.
-            float raises_frac = pot > 0 ? float(raise)/float(pot) : 0.f;
-            // note: "raises[0]<=raises_frac<raises[1]" parses as
-            // "(raises[0]<=raises_frac) < raises[1]", which is always true, so
-            // RAISE3 was unreachable.
-            if(raises_frac < raises[0]){
-                newHistory.push_back(ACTION::RAISE1);
-            }
-            else if (raises_frac < raises[1]){
-                newHistory.push_back(ACTION::RAISE2);
-            }
-            else{
-                newHistory.push_back(ACTION::RAISE3);
-            }
+            newHistory.push_back(TranslateRaise(raise, pot));
             newStacks[playerToMove] -= raise;
             newBets[playerToMove] += raise;
             newLastActions[playerToMove] = ACTION::RAISE;
