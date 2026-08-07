@@ -17,7 +17,7 @@ cmake -S . -B build
 cmake --build build -j8
 ```
 
-Gives three binaries: `gentable`, `trainer`, `livebot`.
+Gives four binaries: `gentable`, `trainer`, `livebot`, `lbr`.
 
 ## Running it
 
@@ -40,6 +40,40 @@ Abstraction generation writes a few GB of .txt into the working dir, so have spa
 `livebot` is not a game, it is an advisor. It asks you for your own cards, the board as it comes and
 what the opponent did, then tells you how to play. Cards are rank+suit, no space: `Ah`, `Ts`, `7c`.
 Heads-up only (`nofPlayers = 2`) and 100bb (`buyIn = 200`, `BB = 2`).
+
+## Measuring anything (`lbr`)
+
+```
+../build/lbr [hands] [seed]        # needs ./Evaluator/HandRanks.dat
+```
+
+Plays two agents against each other headless, alternates seats, and reports mbb/g with a
+95% interval. Same seed gives the same number every time.
+
+It starts with self-checks that have known answers, so you can tell if the harness itself
+broke:
+
+```
+always-call  vs always-call      ~0        (symmetry)
+always-fold  vs always-call    -250 mbb/g
+always-fold  vs always-raise   -750 mbb/g
+```
+
+Where those two come from, SB=1 and BB=2 and seats alternate:
+
+- vs always-call: as SB you fold and lose 1. As BB the SB just calls to 2, so `currentCall ==
+  bets` and folding is not even legal, you check it down for EV 0. Mean -0.5 chips = -250 mbb/g.
+- vs always-raise: as SB you fold and lose 1, as BB the raise makes folding legal so you lose 2.
+  Mean -1.5 chips = -750 mbb/g.
+
+Then it runs LBR (local best response, Lisy & Bowling 2016). Whatever LBR wins is a *lower
+bound* on the exploitability of whoever it is playing. Against the blueprint that is the
+number we actually care about - lower is better for the bot. Needs the tables and
+`myfile.binary` in the working dir, otherwise it skips that part.
+
+LBR is not the full version yet, see the note at the bottom of `Eval/LBR.cpp`. It uses a
+uniform card-removal range instead of updating beliefs from the opponent's own strategy, so
+the bound is looser than it could be.
 
 ## State of things
 
@@ -78,9 +112,11 @@ Did a pass with Claude and it found a few things that were quietly breaking ever
 # ToDo List:
 
 ## Evaluation (new, and the most important one)
-- [ ] LBR (local best response) harness, gives a lower bound on exploitability
-- [ ] Fixed-seed benchmark over N hands so changes can actually be compared
-- [ ] Currently there is no way to tell if any change makes the bot better!!
+- [x] LBR (local best response) harness, gives a lower bound on exploitability
+- [x] Fixed-seed benchmark over N hands so changes can actually be compared
+- [ ] Proper LBR belief update from the opponent strategy (needs infoset keys for
+      hypothetical hands), right now it is a uniform range so the bound is loose
+- [ ] Actually run it against a trained blueprint, nothing has been measured yet
 
 ## Card Evaluations
 - [x] Efficient Card Evaluator (2+2)
