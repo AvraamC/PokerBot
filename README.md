@@ -124,7 +124,9 @@ Did a pass with Claude and it found a few things that were quietly breaking ever
 - [ ] use number of permutations too (currently disregard them!!) - clustering treats every canonical
       hand as one point, but AKs is 4 combos, AKo is 12, pairs are 6
 - [x] implement symmetric matrix approach in order to speed computations up
-- [ ] Restore the real (non-subsampled) loops and bucket counts, but only after evaluation exists
+- [ ] Restore the real (non-subsampled) loops and bucket counts. Not just a quality thing:
+      at i+=100 about 99% of the histogram rows stay all zero, which used to hang k-means++
+      seeding outright (fixed now, but the buckets are still built from 1% of the data)
 
 ## Game abstractions
 - [x] Abstract game using card evals
