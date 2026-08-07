@@ -144,6 +144,43 @@ int main(int argc, char** argv){
     std::cout << "  blueprint had a real strategy in " << inf << " of " << dec
               << " decisions (" << pct << "%)" << std::endl;
 
+    if(inf > 0){
+        // Diagnostic: same blueprint, but postflop uses regret matching instead of
+        // playing uniformly at random. Isolates how much of the exploitability above
+        // is the random tail rather than the strategy.
+        LBRAgent lbr2(seed, 200, 0.f);
+        BlueprintAgent bpRM(seed+3, /*regretFallback=*/true);
+        MatchResult r2 = PlayMatch(lbr2, bpRM, hands, seed);
+        PrintResult(r,  "LBR", "blueprint");
+        PrintResult(r2, "LBR", "blueprint+rm");
+        // bpRM plays differently and therefore reaches different states, so its own
+        // decision counts are the only ones these numbers can be compared against.
+        std::cout << "  +rm: " << bpRM.InformedDecisions() << " avg-strategy + "
+                  << bpRM.FallbackDecisions() << " regret-matched = "
+                  << (bpRM.InformedDecisions() + bpRM.FallbackDecisions())
+                  << " of " << bpRM.Decisions() << " decisions informed" << std::endl;
+
+        // Our LBR assumes the opponent never folds, so it only ever value-bets and
+        // never bluffs. That is exactly right against always-call, but it makes LBR a
+        // weak exploiter against anything that folds - weak enough to lose. Sweeping
+        // the assumed fold equity and taking the best is still a valid lower bound.
+        std::cout << std::endl << "  fold-equity sweep against blueprint+rm:" << std::endl;
+        double best = r2.mbbPerGame; double bestFE = 0.0;
+        for(float fe : {0.15f, 0.30f, 0.50f}){
+            LBRAgent l(seed, 200, fe);
+            BlueprintAgent b2(seed+3, true);
+            MatchResult rr = PlayMatch(l, b2, hands, seed);
+            std::printf("    assumed fold equity %.2f -> %9.1f +/- %6.1f mbb/g\n",
+                        fe, rr.mbbPerGame, rr.ci95);
+            if(rr.mbbPerGame > best){ best = rr.mbbPerGame; bestFE = fe; }
+        }
+        std::printf("  best lower bound: %.1f mbb/g (fold equity %.2f)\n", best, bestFE);
+        std::cout << std::endl
+                  << "  a negative number does NOT mean the bot is unexploitable, only that"  << std::endl
+                  << "  this LBR is too weak to exploit it. Lower bounds only bound." << std::endl;
+        return 0;
+    }
+
     if(inf == 0){
         std::cout << std::endl
                   << "  !! The blueprint played uniformly at random for the WHOLE match."   << std::endl
@@ -155,13 +192,5 @@ int main(int argc, char** argv){
         return 2;
     }
 
-    PrintResult(r, "LBR", "blueprint");
-    if(pct < 90.0)
-        std::cout << "  note: " << (100.0-pct) << "% of decisions fell back to uniform,"
-                  << " so this is a mix of blueprint and random play" << std::endl;
-    std::cout << std::endl
-              << "  positive means LBR is beating the blueprint, which is a lower bound"
-              << std::endl
-              << "  on its exploitability. Lower is better for the bot." << std::endl;
     return 0;
 }
