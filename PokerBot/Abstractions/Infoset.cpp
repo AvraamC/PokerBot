@@ -16,9 +16,8 @@ Infoset::Infoset(int actions){
     this->len_regret = actions;
     if (actions != 0){
         // chance node
-        regret = new int[actions];
-        //actionCounter = new float[actions];
-        actionCounter = new int[actions];
+        regret = new float[actions];
+        actionCounter = new float[actions];
     }
     
 };
@@ -63,7 +62,7 @@ float* Infoset::CalculateBiasedStrategy(int strategy){
         strategyBias = INFOACTION::RAISE;
     }
     
-    int regrettmp[infoAll.size()];
+    float regrettmp[infoAll.size()];
     int tmpind = 0;
     for (auto elem : infoAll){
         if(elem.first==strategyBias){

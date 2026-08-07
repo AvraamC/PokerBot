@@ -25,8 +25,8 @@ extern const float raises[3];
 //public static List<float> raises = new List<float>() { 1f, 1.5f, 2.0f}; // fraction of current pot
 extern const int buyIn;
 extern const int nofPlayers; // !=2 not tested yet TODO
-extern const int C;
-extern const int regretFloor;
+extern const float C;
+extern const float regretFloor;
 
 extern const int BB;
 extern const int SB;

@@ -37,7 +37,6 @@ OCHSTable::OCHSTable()
     
     LoadFromFile();//float **loadarray, const char *filename);
     if(riverIndices != nullptr){
-        std::cout << "wazzup";
         return;
     }
     if(histogramsRiver == nullptr){
