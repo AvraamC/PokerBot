@@ -13,12 +13,27 @@
 #include "../Abstractions/Utils.hpp"
 #include <regex>
 
-int random_pseudo(int A,int B,int x){
+// Randomized pseudo-harmonic action translation (Ganzfried & Sandholm 2013).
+// The mapping f(x) = ((B-x)(1+A)) / ((B-A)(1+x)) is only defined on pot-normalised
+// sizes - the paper assumes the pot has size 1 and everything is scaled to it. It is
+// not scale invariant: scaling by k gives (B-x)(1+kA)/((B-A)(1+kx)), so feeding it
+// raw chip counts lets the (1+A) and (1+x) terms dominate and collapses the mapping.
+// A, B and x arrive here as chips and are normalised by the pot; the value returned
+// is whichever boundary was drawn, back in chips.
+int random_pseudo(int A,int B,int x,int pot){
+    if(pot <= 0 || B <= A) return A; // nothing meaningful to interpolate between
+
+    float a = float(A)/float(pot);
+    float b = float(B)/float(pot);
+    float xn = float(x)/float(pot);
+
+    float probA = ((b-xn)*(1.f+a))/((b-a)*(1.f+xn));
+    probA = std::min(1.f, std::max(0.f, probA));
+
     Utils util;
-    float probA = float((B-x)*(1+A))/((B-A)*(1+x));
-    float probs[2] = {probA,1-probA};
+    float probs[2] = {probA,1.f-probA};
     int randInd = util.SampleDistribution(probs,2);
-    
+
     if(randInd==0) return A;
     else return B;
 }
@@ -669,7 +684,7 @@ float Trainer::PlayOneGame_d(int mainPlayer, bool display){
                         std::cout << "Translated to: "<< raiseAmounts[2]<<std::endl;
                     }
                     else{
-                        int translatedVal = random_pseudo(lower,upper,raise);
+                        int translatedVal = random_pseudo(lower,upper,raise,pot);
                         ptrdiff_t pos = find(raiseAmounts.begin(), raiseAmounts.end(), translatedVal) - raiseAmounts.begin();
                         std::cout << "Translated to: "<< raiseAmounts[pos]<<std::endl;
                         if(pos == 0)

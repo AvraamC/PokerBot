@@ -1025,14 +1025,19 @@ void PlayState::CreateChildren(){
             //int raise = (int)(raises[i]*pot);
             int actualRaise = (raise + bets[playerToMove]) - currentCall;
             
-            float raises_frac = raise/pot; // Now use pseudo harmonic eig
-            if(raises_frac<raises[0]){
+            // float division: both operands are int, so this used to truncate the
+            // pot fraction to 0, 1 or 2 before any comparison happened.
+            float raises_frac = pot > 0 ? float(raise)/float(pot) : 0.f;
+            // note: "raises[0]<=raises_frac<raises[1]" parses as
+            // "(raises[0]<=raises_frac) < raises[1]", which is always true, so
+            // RAISE3 was unreachable.
+            if(raises_frac < raises[0]){
                 newHistory.push_back(ACTION::RAISE1);
             }
-            else if (raises[0]<=raises_frac<raises[1]){
+            else if (raises_frac < raises[1]){
                 newHistory.push_back(ACTION::RAISE2);
             }
-            else if (raises[1]<=raises_frac){
+            else{
                 newHistory.push_back(ACTION::RAISE3);
             }
             newStacks[playerToMove] -= raise;
