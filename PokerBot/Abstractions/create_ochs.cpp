@@ -204,7 +204,7 @@ int main(int argc, char** argv){
         std::cout << r_id<<" " << res <<std::endl;};
     */
     memset(HR, 0, sizeof(HR));
-    FILE * fin = fopen("/Users/Maki/Desktop/Poker/Github/PokerBot/PokerBot/Evaluator/HandRanks.dat", "rb");
+    FILE * fin = fopen("./Evaluator/HandRanks.dat", "rb");
     if (!fin)
         return 0;
     size_t bytesread = fread(HR, sizeof(HR), 1, fin);    // get the HandRank Array

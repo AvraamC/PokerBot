@@ -30,7 +30,7 @@ void test_full(hand_indexer_t * indexer) {
     assert(index < size);
     ++seen[index];
   }
-    FILE *f = fopen("/Users/Maki/Desktop/Poker/Github/PokerBot/PokerBot/seen.data", "wb");
+    FILE *f = fopen("seen.data", "wb");
     fwrite(seen, sizeof(uint_fast32_t), sizeof(seen), f);
     fclose(f);
     //for(int i=0;i<20;i++){printf(" %i3",seen[i]);}
