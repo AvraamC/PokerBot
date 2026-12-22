@@ -2,7 +2,7 @@
 //  Random.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 04.11.20.
+//  Created by Avraam Chatzimichailidis on 04.11.20.
 //
 
 #ifndef Random_hpp

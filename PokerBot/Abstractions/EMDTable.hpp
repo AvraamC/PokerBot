@@ -2,7 +2,7 @@
 //  EMDTable.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 08.11.20.
+//  Created by Avraam Chatzimichailidis on 08.11.20.
 //
 
 #ifndef EMDTable_hpp

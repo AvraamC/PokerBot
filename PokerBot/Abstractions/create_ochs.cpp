@@ -2,7 +2,7 @@
 //  create_ochs.cpp
 //  PokerBot
 //
-//  Created by Maki Hatz on 08.10.20.
+//  Created by Avraam Chatzimichailidis on 08.10.20.
 //
 
 #include <assert.h>

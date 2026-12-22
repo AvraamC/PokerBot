@@ -2,7 +2,7 @@
 //  Infoset.cpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 15.11.20.
+//  Created by Avraam Chatzimichailidis on 15.11.20.
 //
 
 #include "Infoset.hpp"

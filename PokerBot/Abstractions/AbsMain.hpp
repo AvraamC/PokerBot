@@ -2,7 +2,7 @@
 //  AbsMain.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 01.11.20.
+//  Created by Avraam Chatzimichailidis on 01.11.20.
 //
 
 #ifndef AbsMain_hpp

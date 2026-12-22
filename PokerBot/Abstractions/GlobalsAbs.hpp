@@ -2,7 +2,7 @@
 //  GlobalsAbs.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 26.10.20.
+//  Created by Avraam Chatzimichailidis on 26.10.20.
 //
 
 #ifndef GlobalsAbs_hpp

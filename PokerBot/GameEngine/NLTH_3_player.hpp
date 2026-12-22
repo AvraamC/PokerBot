@@ -2,7 +2,7 @@
 //  NLTH_3_player.hpp
 //  PokerBot
 //
-//  Created by Maki Hatz on 25.09.20.
+//  Created by Avraam Chatzimichailidis on 25.09.20.
 //
 
 #ifndef NLTH_3_player_hpp

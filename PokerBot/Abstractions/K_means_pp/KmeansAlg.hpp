@@ -2,7 +2,7 @@
 //  KmeansAlg.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 27.10.20.
+//  Created by Avraam Chatzimichailidis on 27.10.20.
 //
 
 #ifndef KmeansAlg_hpp

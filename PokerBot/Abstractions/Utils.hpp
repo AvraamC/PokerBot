@@ -2,7 +2,7 @@
 //  Utils.hpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 29.10.20.
+//  Created by Avraam Chatzimichailidis on 29.10.20.
 //
 
 #ifndef Utils_hpp

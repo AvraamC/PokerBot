@@ -2,7 +2,7 @@
 //  PokerEvaluator.hpp
 //  PokerBot
 //
-//  Created by Maki Hatz on 04.11.20.
+//  Created by Avraam Chatzimichailidis on 04.11.20.
 //
 
 #ifndef PokerEvaluator_hpp

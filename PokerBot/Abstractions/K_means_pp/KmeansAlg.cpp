@@ -2,7 +2,7 @@
 //  KmeansAlg.cpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 27.10.20.
+//  Created by Avraam Chatzimichailidis on 27.10.20.
 //
 
 #include "KmeansAlg.hpp"

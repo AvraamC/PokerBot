@@ -2,7 +2,7 @@
 //  create_ochs.hpp
 //  PokerBot
 //
-//  Created by Maki Hatz on 08.10.20.
+//  Created by Avraam Chatzimichailidis on 08.10.20.
 //
 
 #ifndef create_ochs_hpp
