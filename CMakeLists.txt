@@ -115,10 +115,8 @@ target_include_directories(gentable PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/PokerBot
 
 # ---------------------------------------------------------------------------
 # Not built: PokerBot/Abstractions/create_ochs.cpp, Evaluator/test.cpp,
-# Abstractions/EMD/testdist.cpp, Abstractions/Isomorphisms/check-main.c and
-# Abstractions/K_means_pp/main.cpp each carry their own main() and are
-# standalone scratch tools. Several still contain absolute paths from the
-# original author's machine.
+# Abstractions/EMD/testdist.cpp and Abstractions/Isomorphisms/check-main.c each
+# carry their own main() and are standalone scratch tools.
 #
 # Runtime note: the binaries resolve data files relative to the working
 # directory (./Evaluator/HandRanks.dat, ./EMDTurnTable.txt, ./myfile.binary,
