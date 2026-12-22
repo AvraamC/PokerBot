@@ -1,4 +1,4 @@
-# RunPok
+# PokerBot
 
 Heads-up No-Limit Hold'em bot in C++. The pipeline is basically Modicum (Brown, Sandholm, Amos 2018):
 
@@ -108,6 +108,16 @@ Did a pass with Claude and it found a few things that were quietly breaking ever
   `raises[0] <= frac < raises[1]` is a chained comparison and always true, so RAISE3 was unreachable.
 - Card input read into `char[2]` with `cin >>`, which overflows the buffer on every single card you type.
 - Xcode project was stale (never contained LiveBot/), replaced with CMake.
+
+## License
+
+My own code is MIT, see `LICENSE`. A few files are from other people and keep their own terms:
+
+- `Abstractions/Isomorphisms/`: hand-isomorphism by Kevin Waugh (https://github.com/kdub0/hand-isomorphism), license in that folder
+- `Evaluator/pokerlib.cpp`, `arrays.h`, `poker.h`: Cactus Kev's 5-card evaluator by Kevin Suffecool with Paul Senzee's perfect hash
+- `Evaluator/generate_table.cpp`, `test.cpp`: the 2+2 evaluator by Ray Wotton and the 2+2 forum (GPL), only `gentable` uses it
+- `Evaluator/mtrand.*`: Mersenne Twister by Matsumoto and Nishimura, C++ port by Jasper Bedaux (BSD, see the header)
+- `Abstractions/EMD/wasserstein.h`: https://github.com/gnardari/wasserstein (MIT), license in that folder
 
 # ToDo List:
 
