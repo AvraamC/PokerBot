@@ -27,3 +27,8 @@ actionSpace.txt
 .DS_Store
 xcuserdata/
 *.xcuserstate
+
+# Xcode and macOS leftovers
+*.xcodeproj/
+xcuserdata/
+.DS_Store
