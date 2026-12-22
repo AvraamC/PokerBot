@@ -1,4 +1,4 @@
-# RunPok
+# PokerBot
 
 # ToDo List:
 
@@ -34,3 +34,13 @@
 ## Parallel implementation in C++ or C
 - [ ] Read Sandholm paper on distributed CFR
 - [ ] Implement everything with OpenMP (or even MPI)
+
+## License
+
+My own code is MIT, see `LICENSE`. A few files are from other people and keep their own terms:
+
+- `Abstractions/Isomorphisms/`: hand-isomorphism by Kevin Waugh (https://github.com/kdub0/hand-isomorphism), license in that folder
+- `Evaluator/pokerlib.cpp`, `arrays.h`, `poker.h`: Cactus Kev's 5-card evaluator by Kevin Suffecool with Paul Senzee's perfect hash
+- `Evaluator/generate_table.cpp`, `test.cpp`: the 2+2 evaluator by Ray Wotton and the 2+2 forum (GPL), only the table generator uses it
+- `Evaluator/mtrand.*`: Mersenne Twister by Matsumoto and Nishimura, C++ port by Jasper Bedaux (BSD, see the header)
+- `Abstractions/EMD/wasserstein.h`: https://github.com/gnardari/wasserstein (MIT), license in that folder
