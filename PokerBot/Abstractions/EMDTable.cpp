@@ -2,7 +2,7 @@
 //  EMDTable.cpp
 //  PokerBot copy
 //
-//  Created by Maki Hatz on 08.11.20.
+//  Created by Avraam Chatzimichailidis on 08.11.20.
 //
 
 #include "EMDTable.hpp"
